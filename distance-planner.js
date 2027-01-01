@@ -4,7 +4,7 @@
 // every displayed road transfer must have an ORS result.
 const BUDGET_BATCH_CALLS=32;
 const BUDGET_MIN_SECTION=.05;
-let budgetRun=null,budgetBusy=false,budgetVisibleResults=[],budgetShown=40;
+let budgetRun=null,budgetBusy=false,budgetVisibleResults=[],budgetShown=40,budgetDetailsPending=null;
 const BUDGET_CONTROLS=['budgetKm','budgetMinus','budgetPlus','budgetMonth','budgetFind','budgetMore','budgetPartial'];
 function budgetStatus(s){$('budgetStatus').textContent=s}
 function budgetSettings(){
@@ -190,7 +190,7 @@ async function replanBudget(){
  if(serial!==budgetReplanSerial||running)return;
  renderBudget();
  const n=budgetRun.indexed,t=budgetRun.indexTotal;
- budgetStatus((opts.partial?(n===t?'Reused '+n+'/'+t+' indexed GPX files. ':n+'/'+t+' GPS files indexed. Tap Find trips once to index the rest. '):'Full and previously checked connected trips only. ')+'0 new ORS requests. Check new roads only if you need more options.');
+ budgetStatus((opts.partial?(n===t?'Reused '+n+'/'+t+' indexed GPX files. ':n+'/'+t+' GPS files indexed. Tap Find trips once to index the rest. '):'Full and previously checked connected trips only. ')+'0 new ORS requests. Check new roads to include turn-by-turn directions and additional options.');
 }
 function partialBudgetOptions(c,opts,run){
  if(!opts.partial||!run||run.key!==budgetKey(c,opts))return [];
@@ -255,29 +255,84 @@ function renderBudget(){
  budgetVisibleResults=filtered.slice(0,budgetShown);
  $('budgetResults').innerHTML=budgetRowsHtml(budgetVisibleResults,opts)||(current?'<p class="muted">No computed trip fits this budget yet. Search more candidates, increase kilometres, select another base or clear the month filter.</p>':'<p class="muted">Tap Find trips to check reachable recorded sections and missing road connections.</p>');
  $('budgetShowMore').classList.toggle('hide',filtered.length<=budgetShown);
- $('budgetMore').disabled=running||!current||pending===0;
+ $('budgetMore').disabled=running||!current||(pending===0&&budgetDetailsPending?.key===current.key&&budgetDetailsPending.count===0);
  $('budgetFind').disabled=running; $('budgetFind').textContent=current&&(!opts.partial||current.indexed===current.indexTotal)?'Check new roads':'Find trips';
  $('budgetPause').disabled=!budgetBusy;
+}
+// Use the same directional road legs as the journey preview, without reading full GPX files.
+function budgetRoadRefs(c,opts){
+ const kind=$('budgetKind').value,sort=$('budgetSort').value,records=new Map(all().map(x=>[idOf(x),x]));
+ const rows=allBudgetOptions(c,opts).sort((a,b)=>Number(!!kind&&a.kind!==kind)-Number(!!kind&&b.kind!==kind)||budgetOrder(a,b,sort));
+ const refs=new Map(),add=(a,b,leg,label)=>{
+  if(!validPoint(a)||!validPoint(b)||samePoint(a,b)||!validLeg(leg))return;
+  const ref={worker:c.worker,a,b,expectedKm:leg.distance_km,expectedMin:leg.duration_min,label};
+  const key=roadDetailKey(ref);if(!refs.has(key))refs.set(key,ref)
+ };
+ for(const r of rows){
+  if(r.kind==='partial'){add(c.home,r.entry,readLeg(c,c.home,r.entry),r.name);add(r.exit,c.home,readLeg(c,r.exit,c.home),r.name);continue}
+  const x=records.get(r.id);if(!x)continue;let p;try{p=makePlan(c,x)}catch(_){continue}
+  const qs=new Map((r.kind==='combined'?r.preview?.qs||[]:[]).map(q=>[q.j,q]));
+  for(const j of roadIndices(p,r.pattern)){
+   const [a,b]=p.pairs[j],q=qs.get(j);
+   if(q){add(a,q.entry,readLeg(c,a,q.entry),r.name);add(q.exit,b,readLeg(c,q.exit,b),r.name);continue}
+   const l=readLeg(c,a,b);if(l){add(a,b,l,r.name);continue}
+   const v=getAccess(c,x,a,b);if(v&&v.kind!=='gps-junction')add(v.route_from,v.route_to,v,r.name)
+  }
+ }
+ return refs
+}
+async function budgetDetailedLeg(c,a,b,job){
+ const known=readLeg(c,a,b);
+ if(samePoint(a,b))return known;
+ const ref={worker:c.worker,a,b};job.freshSummary=!known;
+ const d=await roadFetch(ref,job);if(!d.persisted)job.sessionOnly=true;
+ // Store only compact summary in the existing cache. Directions and geometry stay in IndexedDB.
+ if(!known){
+  routeCache[routeKey(c,a,b)]={distance_km:d.distance_km,duration_min:d.duration_min,source:'OpenRouteService driving-car',cached_at:d.cached_at};writeCache();
+ }
+ return d
+}
+async function budgetBackfill(c,opts,job,verified,failed,allowFetch=true){
+ const refs=budgetRoadRefs(c,opts);let pending=0;
+ for(const [key,ref] of refs){
+  if(paused)break;
+  if(verified.has(key))continue;
+  const saved=await roadRead(ref);if(saved){if(!saved.persisted)job.sessionOnly=true;verified.add(key);continue}
+  if(!allowFetch||job.requests>=BUDGET_BATCH_CALLS||failed.has(key)){pending++;continue}
+  budgetStatus('Loading matching trip directions · '+(job.requests+1)+' / '+BUDGET_BATCH_CALLS+' · '+ref.label);
+  try{job.freshSummary=false;const d=await roadFetch(ref,job);if(!d.persisted)job.sessionOnly=true;verified.add(key)}
+  catch(e){if(e.stop)throw e;failed.add(key);pending++}
+ }
+ return {total:refs.size,pending}
 }
 async function runBudget(rebuild=false){
  if(running||archiveBusy||budgetBusy)return;
  let c,opts;try{c=config();opts=budgetSettings()}catch(e){budgetStatus(e.message);return}
  if(!all().length){budgetStatus('Import the trail library first.');return}
  try{localStorage.setItem('trail-atlas-budget-settings-v1',JSON.stringify({km:opts.km,month:opts.month,partial:opts.partial,sort:$('budgetSort').value,kind:$('budgetKind').value}))}catch(_){}
- saveSettings();paused=false;budgetReplanSerial++;budgetBusy=true;lock(true);BUDGET_CONTROLS.forEach(id=>$(id).disabled=true);$('budgetPause').disabled=false;let status='',calls=0;
+ saveSettings();paused=false;budgetReplanSerial++;budgetBusy=true;lock(true);BUDGET_CONTROLS.forEach(id=>$(id).disabled=true);$('budgetPause').disabled=false;
+ const job={batch:true,stop:false,controller:null,requests:0,freshSummary:false},verified=new Set(),detailFailed=new Set();let status='',checked=0;
  try{
+  // Do not overlap a manual preview load with search routing.
+  if(roadDetailRun?.done)await roadDetailRun.done;
   if(!budgetRun||budgetRun.key!==budgetKey(c,opts)||(opts.partial&&budgetRun.indexed<budgetRun.indexTotal))budgetRun=await buildBudgetRun(c,opts,true);
   renderBudget();
+  // Previously calculated trips may have distances but not directions. Complete those first.
+  await budgetBackfill(c,opts,job,verified,detailFailed);
   for(const t of budgetRun.work){
-   if(paused||calls>=BUDGET_BATCH_CALLS)break;
+   if(paused||job.requests>=BUDGET_BATCH_CALLS)break;
    if(readLeg(c,t.a,t.b)||budgetRun.failed.has(t.key))continue;
-   budgetStatus('Checking '+(calls+1)+' / '+BUDGET_BATCH_CALLS+' · '+t.label);calls++;
-   try{await requestLeg(c,t.a,t.b)}catch(e){if(e.stop)throw e;budgetRun.failed.add(t.key)}
-   if(calls%4===0)renderBudget();
+   budgetStatus('Checking roads + directions '+(job.requests+1)+' / '+BUDGET_BATCH_CALLS+' · '+t.label);
+   try{const d=await budgetDetailedLeg(c,t.a,t.b,job);if(d?.details_version)verified.add(roadDetailKey({worker:c.worker,a:t.a,b:t.b}))}
+   catch(e){if(e.stop)throw e;budgetRun.failed.add(t.key)}
+   checked++;
+   if(checked%4===0){renderBudget();await budgetBackfill(c,opts,job,verified,detailFailed)}
   }
   const left=budgetRun.work.filter(t=>!readLeg(c,t.a,t.b)&&!budgetRun.failed.has(t.key)).length;
-  status=(paused?'Paused. ':'Search finished. ')+(opts.partial?budgetRun.indexed+'/'+budgetRun.indexTotal+' GPS files indexed'+(budgetRun.persisted?' and saved. ':'. '):'')+calls+' new ORS request(s); '+left+' shortlisted road connection(s) remain. '+(left?'Search next batch to check more.':'No more candidates in this shortlist.');
- }catch(e){status=(paused?'Paused. ':'Search stopped: '+e.message+'. ')+'Successful road legs stay cached.'}
+  const details=await budgetBackfill(c,opts,job,verified,detailFailed,!paused);
+  budgetDetailsPending={key:budgetRun.key,count:paused?null:details.pending};
+  status=(paused?'Paused. ':'Search finished. ')+(opts.partial?budgetRun.indexed+'/'+budgetRun.indexTotal+' GPS files indexed'+(budgetRun.persisted?' and saved. ':'. '):'')+job.requests+' new ORS request(s); '+(paused?'saved road details kept. ':details.total-details.pending+' / '+details.total+' distinct matching road leg(s) have directions. ')+left+' unchecked road connection(s). '+(detailFailed.size?detailFailed.size+' direction request(s) failed; retry Check new roads. ':'')+(!paused&&(left||details.pending)?'Check new roads / Search next batch to continue.':'')+(job.sessionOnly?' Some directions could not be persisted; browser storage may be full.':'');
+ }catch(e){budgetDetailsPending=null;status=(paused?'Paused. ':'Search stopped: '+e.message+'. ')+job.requests+' new ORS request(s). Successful road legs and directions stay cached.'}
  finally{budgetBusy=false;lock(false);BUDGET_CONTROLS.forEach(id=>$(id).disabled=false);$('budgetPause').disabled=true;budgetStatus(status||'Search complete');renderBudget()}
 }
 async function budgetDownload(r,button){
@@ -318,6 +373,7 @@ function initBudget(){
  $('budgetResults').addEventListener('click',e=>{const b=e.target.closest('button.budgetClip');if(b)budgetDownload(budgetVisibleResults[Number(b.dataset.budgetRow)],b)});
 }
 initBudget();
+
 
 
 

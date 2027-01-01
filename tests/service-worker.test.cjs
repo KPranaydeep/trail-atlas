@@ -10,13 +10,14 @@ const self={registration:{scope},clients:{claim:async()=>{claimed=true}},skipWai
 vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{self,caches,fetch:fakeFetch,URL,Request,Response,console});
 function event(n,request){let p;events[n]({request,waitUntil:v=>p=v,respondWith:v=>p=v});return p}
 (async()=>{
- const old='trail-atlas-shell-v10:'+scope;await getCache(old);await getCache('unrelated-private-cache');
+ const old='trail-atlas-shell-v11:'+scope;await getCache(old);await getCache('unrelated-private-cache');
  await event('install');assert.equal(skip,true);assert.equal(requests.length,8);assert(requests.every(r=>r.cache==='reload'));await event('activate');assert.equal(claimed,true);assert(!stores.has(old));assert(stores.has('unrelated-private-cache'));
- offline=true;const nav=await event('fetch',{url:scope+'?v=11',mode:'navigate',method:'GET'});assert.match(await nav.text(),/trail-atlas-version" content="11"/);
- const js=await event('fetch',{url:scope+'route-preview.js?v=11',mode:'cors',method:'GET'});assert.match(await js.text(),/route-preview.js\?v=11/);
+ offline=true;const nav=await event('fetch',{url:scope+'?v=12',mode:'navigate',method:'GET'});assert.match(await nav.text(),/trail-atlas-version" content="12"/);
+ const js=await event('fetch',{url:scope+'route-preview.js?v=12',mode:'cors',method:'GET'});assert.match(await js.text(),/route-preview.js\?v=12/);
  assert.equal(event('fetch',{url:scope+'route-preview.js',method:'GET'}),undefined);
- assert.equal(event('fetch',{url:scope+'route-preview.js?v=12',method:'GET'}),undefined);
+ assert.equal(event('fetch',{url:scope+'route-preview.js?v=13',method:'GET'}),undefined);
  assert.equal(event('fetch',{url:'https://worker.invalid/route',method:'POST'}),undefined);
  offline=false;wrongRelease=true;await assert.rejects(event('install'),/not published/);
  console.log('PASS: versioned assets, fresh installation, offline fallback, old-cache removal, unrelated cache preserved, stale release rejected');
 })().catch(e=>{console.error(e);process.exit(1)})
+

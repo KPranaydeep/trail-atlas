@@ -14,17 +14,18 @@ async function roadRead(ref){
  return null
 }
 async function roadFetch(ref,job){
- const existing=await roadRead(ref);if(existing)return existing;
- if(job.stop||running)throw Error('Road detail loading paused; saved results are kept.');
+ const existing=await roadRead(ref);if(existing&&(!job.batch||!job.freshSummary||Date.now()-existing.cached_at<=TTL))return existing;
+ if(job.stop||(job.batch?paused:running))throw Object.assign(Error('Road detail loading paused; saved results are kept.'),{stop:true});
  const delay=Math.max(0,1750-(Date.now()-lastRequest));if(delay)await sleep(delay);
- if(job.stop||running)throw Error('Road detail loading paused; saved results are kept.');
- lastRequest=Date.now();const controller=new AbortController();job.controller=controller;
+ if(job.stop||(job.batch?paused:running))throw Object.assign(Error('Road detail loading paused; saved results are kept.'),{stop:true});
+ lastRequest=Date.now();const controller=new AbortController();job.controller=controller;if(job.batch)batchController=controller;
  const timer=setTimeout(()=>controller.abort(),30000);
  try{
-  const res=await fetch(ref.worker+'/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from:ref.a,to:ref.b,details:true}),signal:controller.signal});
-  const x=await res.json().catch(()=>({}));if(!res.ok)throw Error(x.error||'Detailed road request failed (HTTP '+res.status+').');
+  if(job.batch)job.requests++;
+  let res;try{res=await fetch(ref.worker+'/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from:ref.a,to:ref.b,details:true}),signal:controller.signal})}catch(e){if(job.batch)e.stop=true;throw e}
+  const x=await res.json().catch(()=>({}));if(!res.ok){const msg=x.error||'Detailed road request failed (HTTP '+res.status+').';throw Object.assign(Error(msg),{stop:[401,403,410,429,503].includes(res.status)||/rate.limit|secret|origin not allowed|\((401|403|410)\)/i.test(msg)})}
   if(!roadDetailValid(x)){
-   if(validLeg(x)&&!x.details_version)throw Error('Worker upgrade required: the current Worker returns distance and time only. Install the updated Worker before loading road details.');
+   if(validLeg(x)&&!x.details_version)throw Object.assign(Error('Worker upgrade required: the current Worker returns distance and time only. Install the updated Worker before loading road details.'),{stop:true});
    throw Error('Worker did not return valid road geometry and turn-by-turn directions.');
   }
   // A stale, swapped or unrelated line is not accepted. Snapped road endpoints are
@@ -33,8 +34,8 @@ async function roadFetch(ref,job){
   const data={details_version:1,distance_km:x.distance_km,duration_min:x.duration_min,geometry:x.geometry,steps:x.steps.map(s=>({instruction:s.instruction,name:String(s.name||'').slice(0,200),distance_m:s.distance_m,duration_s:s.duration_s,way_points:Array.isArray(s.way_points)&&s.way_points.length===2&&s.way_points.every(i=>Number.isInteger(i)&&i>=0&&i<x.geometry.length)?s.way_points:null})),from:ref.a,to:ref.b,cached_at:Date.now(),persisted:false};
   const key=roadDetailKey(ref);try{await dbPut(key,{...data,persisted:true});data.persisted=true}catch(_){}
   roadRemember(key,data);return data
- }catch(e){if(controller.signal.aborted)throw Error('Route detail request stopped or timed out. Previously saved road details are kept.');throw e}
- finally{clearTimeout(timer);job.controller=null}
+ }catch(e){if(controller.signal.aborted)throw Object.assign(Error('Route detail request stopped or timed out. Previously saved road details are kept.'),{stop:true});throw e}
+ finally{clearTimeout(timer);job.controller=null;if(job.batch&&batchController===controller)batchController=null}
 }
 function roadAttach(line,data){
  line.kind='road-real';line.points=data.geometry;line.detail=data;
@@ -120,3 +121,4 @@ async function roadLoadForPreview(state){
  }
 }
 function roadStopPreview(state){if(roadDetailRun&&roadDetailRun.state===state){roadDetailRun.stop=true;roadDetailRun.controller?.abort()}}
+
