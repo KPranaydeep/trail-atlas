@@ -21,6 +21,10 @@ const partial={kind:'partial',id:'trail',name:'Trail',entry:S,exit:F,coverage:30
 optionRows=[partial,{...partial}];taskRows=[{a:c.home,b:N,key:routeKey(c,c.home,N),label:'New road'}];
 `,context);
 (async()=>{
+ const rank=vm.runInContext(`[{roadMin:120,total:80,coverage:40},{roadMin:45,total:95,coverage:20},{roadMin:45,total:90,coverage:25},{total:50,coverage:10}].sort((a,b)=>budgetOrder(a,b,'road-hours')).map(r=>r.total)`,context);
+ assert.deepEqual(Array.from(rank),[90,95,80,50]);
+ assert(vm.runInContext("BUDGET_SORTS.includes('road-hours')",context));
+ assert.equal(calls.length,0,'sort never makes road requests');
  await vm.runInContext('runBudget()',context);
  assert.equal(calls.length,3,'two existing summary legs plus a new road, one request each');
  assert(calls.every(q=>q.details===true));

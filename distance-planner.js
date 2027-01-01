@@ -4,6 +4,7 @@
 // every displayed road transfer must have an ORS result.
 const BUDGET_BATCH_CALLS=32;
 const BUDGET_MIN_SECTION=.05;
+const BUDGET_SORTS=['coverage','closest','shortest','road-hours'];
 let budgetRun=null,budgetBusy=false,budgetVisibleResults=[],budgetShown=40,budgetDetailsPending=null;
 const BUDGET_CONTROLS=['budgetKm','budgetMinus','budgetPlus','budgetMonth','budgetFind','budgetMore','budgetPartial'];
 function budgetStatus(s){$('budgetStatus').textContent=s}
@@ -20,6 +21,10 @@ function budgetDays(c,roadMin,gpsKm,daily){return Math.max(1,Math.ceil(roadMin/6
 function budgetOrder(a,b,sort='coverage'){
  if(sort==='closest')return b.total-a.total||b.coverage-a.coverage||a.road-b.road;
  if(sort==='shortest')return a.total-b.total||b.coverage-a.coverage;
+ if(sort==='road-hours'){
+  const time=r=>Number.isFinite(r.roadMin)&&r.roadMin>=0?r.roadMin:Infinity;
+  return (time(a)===time(b)?0:time(a)<time(b)?-1:1)||a.total-b.total||b.coverage-a.coverage;
+ }
  return b.coverage-a.coverage||a.total-b.total||a.road-b.road;
 }
 function fullBudgetOptions(c,opts){
@@ -207,7 +212,7 @@ function partialBudgetOptions(c,opts,run){
     // Do not imply an unrecorded jump between different original GPX sections.
     if(coverage<BUDGET_MIN_SECTION||!budgetFits(total,opts.km))return;
     const roadMin=out.duration_min+back.duration_min,exit=retrace?a:b;
-    const candidate={...common,section:sec.section,start:a.i,end:b.i,retrace,title:retrace?'Partial · out and back':'Partial · cross section',pattern:retrace?'Out and back':'Single pass',total,road,gps,coverage,roadMin,days:[budgetDays(c,roadMin,gps,opts.daily)],entry:a.p,exit:exit.p,turn:retrace?b.p:null,outbound:out.distance_km,returnKm:back.distance_km};for(const sort of ['coverage','closest','shortest']){const key=retrace+':'+sort,prev=bestByMode.get(key);if(!prev||budgetOrder(candidate,prev,sort)<0)bestByMode.set(key,candidate)}
+    const candidate={...common,section:sec.section,start:a.i,end:b.i,retrace,title:retrace?'Partial · out and back':'Partial · cross section',pattern:retrace?'Out and back':'Single pass',total,road,gps,coverage,roadMin,days:[budgetDays(c,roadMin,gps,opts.daily)],entry:a.p,exit:exit.p,turn:retrace?b.p:null,outbound:out.distance_km,returnKm:back.distance_km};for(const sort of BUDGET_SORTS){const key=retrace+':'+sort,prev=bestByMode.get(key);if(!prev||budgetOrder(candidate,prev,sort)<0)bestByMode.set(key,candidate)}
    };
    for(const a of anchors){
     if(!validLeg(a.out))continue;
@@ -225,7 +230,7 @@ function partialBudgetOptions(c,opts,run){
   // Keep useful alternatives per trail and mode, not hundreds of nearly identical clips.
   // Three objectives retain distance coverage, closest match and shortest option.
   const seen=new Set();
-  for(const mode of [false,true])for(const sort of ['coverage','closest','shortest']){
+  for(const mode of [false,true])for(const sort of BUDGET_SORTS){
    const best=bestByMode.get(mode+':'+sort);
    if(best){const key=JSON.stringify([best.section,best.start,best.end,best.retrace]);if(!seen.has(key)){seen.add(key);results.push(best)}}
   }
@@ -358,15 +363,16 @@ function budgetCsv(){
   download(new Blob([[header,...body].map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'Trail_Atlas_Budget_'+opts.km+'km.csv')
  }catch(e){budgetStatus(e.message)}
 }
-function budgetChange(){budgetShown=40;try{const o=budgetSettings();localStorage.setItem('trail-atlas-budget-settings-v1',JSON.stringify({km:o.km,month:o.month,partial:o.partial,sort:$('budgetSort').value,kind:$('budgetKind').value}))}catch(_){}void replanBudget()}
+function budgetPersistSettings(){try{const o=budgetSettings();localStorage.setItem('trail-atlas-budget-settings-v1',JSON.stringify({km:o.km,month:o.month,partial:o.partial,sort:$('budgetSort').value,kind:$('budgetKind').value}))}catch(_){}}
+function budgetChange(){budgetShown=40;budgetPersistSettings();void replanBudget()}
 function initBudget(){
  months.forEach((m,i)=>$('budgetMonth').add(new Option(m,String(i+1))));
- try{const s=JSON.parse(localStorage.getItem('trail-atlas-budget-settings-v1')||'{}');if(Number.isFinite(s.km)&&s.km>=10&&s.km<=50000&&s.km%10===0)$('budgetKm').value=s.km;if(Number.isInteger(s.month)&&s.month>=0&&s.month<=12)$('budgetMonth').value=String(s.month||'');if(typeof s.partial==='boolean')$('budgetPartial').checked=s.partial;if(['coverage','closest','shortest'].includes(s.sort))$('budgetSort').value=s.sort;if(['','full','partial','combined'].includes(s.kind))$('budgetKind').value=s.kind}catch(_){}
+ try{const s=JSON.parse(localStorage.getItem('trail-atlas-budget-settings-v1')||'{}');if(Number.isFinite(s.km)&&s.km>=10&&s.km<=50000&&s.km%10===0)$('budgetKm').value=s.km;if(Number.isInteger(s.month)&&s.month>=0&&s.month<=12)$('budgetMonth').value=String(s.month||'');if(typeof s.partial==='boolean')$('budgetPartial').checked=s.partial;if(BUDGET_SORTS.includes(s.sort))$('budgetSort').value=s.sort;if(['','full','partial','combined'].includes(s.kind))$('budgetKind').value=s.kind}catch(_){}
  $('openBudget').onclick=()=>{nav('budget');window.scrollTo(0,0)};
  $('budgetEditBase').onclick=()=>{if(typeof baseOpenPicker==='function')baseOpenPicker('budget');else{nav('planner');window.scrollTo(0,0)}};
  for(const [id,delta] of [['budgetMinus',-10],['budgetPlus',10]])$(id).onclick=()=>{let km=Number($('budgetKm').value)||500;$('budgetKm').value=Math.max(10,Math.min(50000,Math.round(km/10)*10+delta));budgetChange()};
  let budgetInputTimer; $('budgetKm').addEventListener('input',()=>{clearTimeout(budgetInputTimer);budgetInputTimer=setTimeout(budgetChange,180)});['budgetKm','budgetMonth','budgetPartial'].forEach(id=>$(id).addEventListener('change',budgetChange));
- ['budgetSort','budgetKind'].forEach(id=>$(id).addEventListener('change',()=>{budgetShown=40;renderBudget()}));
+ ['budgetSort','budgetKind'].forEach(id=>$(id).addEventListener('change',()=>{budgetShown=40;budgetPersistSettings();renderBudget()}));
  $('budgetFind').onclick=()=>runBudget(true);$('budgetMore').onclick=()=>runBudget(false);
  $('budgetPause').onclick=()=>{paused=true;batchController?.abort();budgetStatus('Pausing…')};
  $('budgetCsv').onclick=budgetCsv;$('budgetShowMore').onclick=()=>{budgetShown+=40;renderBudget()};
