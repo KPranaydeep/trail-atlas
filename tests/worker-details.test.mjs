@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import worker from '../worker/trail-atlas-worker.js';
+const env={ALLOWED_ORIGIN:'https://example.invalid/',ORS_API_KEY:'secret-unit-test'},calls=[];
+const origin='https://example.invalid',payload={from:[80,17],to:[80.2,17.2]};
+let rateLimited=false;
+globalThis.fetch=async(url,init)=>{
+ const p=JSON.parse(init.body);calls.push({url,p});assert.equal(init.headers.Authorization,env.ORS_API_KEY);
+ if(rateLimited)return Response.json({error:{code:2099}},{status:429});
+ const data={summary:{distance:12345,duration:900},segments:[{steps:[{instruction:'Turn left',name:'Road A',distance:100,duration:15,way_points:[0,1]}]}]};
+ return Response.json(url.endsWith('geojson')?{features:[{geometry:{type:'LineString',coordinates:[p.coordinates[0],p.coordinates[1]]},properties:data}]}:{routes:[data]});
+};
+const req=(body,orig=origin)=>new Request('https://example-worker.invalid/route',{method:'POST',headers:{Origin:orig,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const a=await worker.fetch(req(payload),env);assert.equal(a.status,200);assert.equal((await a.json()).distance_km,12.345);assert.equal(calls[0].p.instructions,false);
+const b=await worker.fetch(req({...payload,details:true}),env);const v=await b.json();assert.equal(b.status,200);assert.equal(v.details_version,1);assert.equal(v.steps[0].instruction,'Turn left');assert.deepEqual(v.geometry,[payload.from,payload.to]);assert.equal(calls[1].p.instructions,true);
+assert.equal((await worker.fetch(req(payload,'https://other.invalid'),env)).status,403);
+assert.equal((await worker.fetch(req({...payload,from:[999,17]}),env)).status,400);
+assert.equal((await worker.fetch(req(payload),{...env,ORS_API_KEY:''})).status,503);
+const pre=await worker.fetch(new Request('https://example-worker.invalid/route',{method:'OPTIONS',headers:{Origin:origin}}),env);assert.equal(pre.status,204);assert.equal(pre.headers.get('Access-Control-Allow-Origin'),origin);
+rateLimited=true;assert.equal((await worker.fetch(req(payload),env)).status,429);assert.equal(calls.length,3);
+console.log(JSON.stringify({summary:true,geometry:true,steps:true,cors:true,invalidCoordinates:true,secretRequired:true,rateLimit:true}));

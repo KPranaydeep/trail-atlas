@@ -19,6 +19,16 @@
 .route-swatch{width:21px;height:0;border-top:3px solid var(--route-colour);display:inline-block}
 .route-swatch.dashed{border-top-style:dashed}.route-fine{font-size:12px;line-height:1.4}.route-street{height:320px;width:100%;margin-top:8px;border-radius:8px;overflow:hidden;background:#eaf0eb}
 .route-table-preview>label,.route-table-preview>select{margin:0 10px 8px;width:calc(100% - 20px)}
+
+.route-road-panel{border-top:1px solid #cfded3;padding-top:10px;margin-top:12px}
+.route-road-panel button{margin-top:7px;max-width:100%;white-space:normal}
+.route-turn-list,.route-turn-leg{margin:8px 0;border:1px solid #d6e3d9;border-radius:8px;padding:0 8px}
+.route-turn-list>summary,.route-turn-leg>summary{cursor:pointer;padding:9px 0;font-size:13px;color:#234e3d;font-weight:650}
+.route-turn-list>summary::before,.route-turn-leg>summary::before{content:"▸ ";display:inline}
+.route-turn-list[open]>summary::before,.route-turn-leg[open]>summary::before{content:"▾ "}
+.route-steps{margin:0;padding-left:22px;font-size:13px}
+.route-steps li{padding:7px 0;border-bottom:1px solid #e0e7e1}
+.route-steps li span{display:block;overflow-wrap:anywhere}.route-steps li small{color:#526f60}
 </style></head><body><header><div class="wrap"><h1>Trail Atlas <span style="font-size:12px;opacity:.8">GRIT + your trails</span></h1><p>Private trail library · Offline app · Online road routing</p></div></header><main><nav id="tabs"><button data-tab="library" class="active">Library</button><button data-tab="import">Import trails</button><button data-tab="analytics">Analytics</button><button data-tab="planner">Round trips</button><button data-tab="budget">By km</button><button data-tab="connect">Connect trails</button><button data-tab="export">Backup</button></nav>
 <div id="library"><section class="panel"><h2>Trail library</h2><div class="stats" id="overview"></div><div class="filters" style="margin-top:14px"><div><label>Search</label><input id="search" placeholder="State, description, name"></div><div><label>State</label><select id="state"><option value="">All states</option></select></div><div><label>Suitable month</label><select id="month"><option value="">Any month</option></select></div><div><label>Distance</label><select id="distance"><option value="">All distances</option><option value="short">Under 300 km</option><option value="medium">300–999 km</option><option value="long">1,000+ km</option></select></div><div><label>Sort</label><select id="sort"><option value="state">State / name</option><option value="asc">Shortest first</option><option value="desc">Longest first</option></select></div></div></section><div id="cards" class="grid"></div></div>
 <div id="import" class="hide"><section class="panel" id="setupPanel"><h2>Import all trails from ZIP</h2><p>Select your existing <strong>Trail_Atlas_Batch_Full.zip</strong>. All trails and state/month metadata will be imported together. No extraction needed.</p><label for="archiveFile">Full library ZIP</label><input id="archiveFile" type="file" accept=".zip,application/zip"><div class="actions"><button id="archiveImport" class="primary">Import full ZIP</button><button id="goRoundTrips" class="hide">Analyze all trails →</button><button id="restoreAll1">Restore saved setup &amp; routes</button><button id="installPwa" class="hide">Install app</button></div><p id="archiveStatus" aria-live="polite" class="muted"></p></section><section class="panel"><h2>Import GPX or KML</h2><p>Import one or several track files. Route geometry is processed locally in your browser. New trails are saved in this browser's storage, not uploaded to a server.</p><label for="fileInput">Select individual GPX/KML files</label><input id="fileInput" type="file" accept=".gpx,.kml,.zip,application/zip" multiple><div class="filters" style="margin-top:12px"><div><label>State / region for new trails</label><input id="importState" placeholder="e.g. Telangana"></div><div><label>Best months (optional)</label><input id="importMonths" placeholder="e.g. Nov-Feb"></div></div><div class="actions"><button class="primary" id="importBtn">Import selected files</button><button id="backupBtn">Backup my added trails (JSON)</button><button id="restoreBtn">Restore trail backup</button><input id="restoreInput" type="file" accept=".json" class="hide"></div><p id="status" aria-live="polite"></p><div class="notice">Browser storage can be cleared by Android or Chrome. Export a backup regularly. Large GPX files may exceed available storage; imports are checked and reported individually. GPX/KML pairs representing the same route are flagged as potential duplicates, not automatically merged.</div></section><section class="panel"><h2>My imported trails</h2><div id="customList"></div></section></div>
@@ -126,6 +136,8 @@ $('gpsBase').onclick=()=>{if(!navigator.geolocation){$('routingStatus').textCont
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function requestLeg(c,a,b){
  const found=readLeg(c,a,b);if(found)return found;
+ // Keep summary requests and a selected road-detail run serial, sharing the same rate limit.
+ if(typeof roadDetailRun!=='undefined'&&roadDetailRun?.done)await roadDetailRun.done;
  // <= ~35 requests/minute on a single browser; shared Worker limits may still apply.
  await sleep(Math.max(0,1750-(Date.now()-lastRequest)));if(paused)throw Object.assign(Error('Paused'),{stop:true});lastRequest=Date.now();
  const controller=new AbortController();batchController=controller;const timer=setTimeout(()=>controller.abort(),30000);
@@ -572,7 +584,8 @@ async function exportGapConnector(id,j){
  }catch(e){alert(e.message)}
 }
 
-render();nav('planner');initializePrivateLibrary();</script><script src="distance-planner.js"></script><script src="base-picker.js"></script><script src="route-preview.js"></script></body></html>
+render();nav('planner');initializePrivateLibrary();</script><script src="distance-planner.js"></script><script src="base-picker.js"></script><script src="road-details.js"></script><script src="route-preview.js"></script></body></html>
+
 
 
 
