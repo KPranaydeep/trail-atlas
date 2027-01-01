@@ -1,5 +1,5 @@
 // Cache only the application shell, never the private archive or API calls.
-const name='trail-atlas-shell-v2:'+self.registration.scope;
+const name='trail-atlas-shell-v3:'+self.registration.scope;
 const assets=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(name);await cache.addAll(assets.map(p=>new URL(p,self.registration.scope).href));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const scope=self.registration.scope;for(const k of await caches.keys()){if(k.startsWith('trail-atlas-shell-')&&k.endsWith(':'+scope)&&k!==name)await caches.delete(k)}await self.clients.claim()})()));

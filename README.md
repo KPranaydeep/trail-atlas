@@ -2,7 +2,7 @@
 
 An installable, offline-first private trail library and connected-journey planner. The static site does not contain GPS tracks, home coordinates, or API credentials.
 
-- Import a private `Trail_Atlas_Batch_Full.zip` archive in the browser.
+- On Import trails, select `Trail_Atlas_Batch_Full.zip` and tap Import full ZIP. No extraction or individual track selection needed.
 - Use a saved base location, analyze all four round-trip patterns, and find partial or full secondary trail connections.
 - Road-distance checks use a separately configured OpenRouteService proxy. Use HTTPS and set the proxy's allowed origin to `https://kpranaydeep.github.io`.
 - Deploy the repository root from the `main` branch with GitHub Pages. See `SETUP.txt` for migration, configuration, and limitations.
