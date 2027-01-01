@@ -42,7 +42,7 @@ function combinedBudgetOptions(c,opts){
    const primary=search.records.get(r.primary);
    if(!primary||!budgetMonthOK(primary,opts.month)||r.qs.some(q=>!budgetMonthOK(search.records.get(q.secondary)||{},opts.month))||!budgetFits(r.total,opts.km))continue;
    const original=Number(primary.distance_km),gps=r.total-r.roadKm;
-   rows.push({id:r.primary,name:primary.name||primary.state,state:primary.state,season:primary.published_season||'Season unknown',kind:'combined',title:'Connected · '+r.pattern,pattern:r.pattern,total:r.total,road:r.roadKm,gps,coverage:original+r.trail,roadMin:r.roadMin,days:r.days,quality:'ORS road legs',secondary:r.qs.map(q=>search.records.get(q.secondary)?.name||q.secondary).join(' + ')});
+   rows.push({id:r.primary,name:primary.name||primary.state,state:primary.state,season:primary.published_season||'Season unknown',kind:'combined',title:'Connected · '+r.pattern,pattern:r.pattern,total:r.total,road:r.roadKm,gps,coverage:original+r.trail,roadMin:r.roadMin,days:r.days,quality:'ORS road legs',secondary:r.qs.map(q=>search.records.get(q.secondary)?.name||q.secondary).join(' + '),preview:typeof previewConnectionSpec==='function'?previewConnectionSpec(r):null});
   }
   return rows
  }catch(_){return []}
@@ -241,7 +241,7 @@ function budgetRowsHtml(rows,opts){
  return rows.map((r,i)=>{
   const days=r.days?.length?r.days.join('–')+' est. days':'Days unknown',isPartial=r.kind==='partial';
   const coords=isPartial?'<details><summary>Road access and recorded section</summary><p>Outbound '+fmt(r.outbound)+' km · return '+fmt(r.returnKm)+' km</p><p>Entry: '+r.entry[1].toFixed(6)+', '+r.entry[0].toFixed(6)+'<br>Exit: '+r.exit[1].toFixed(6)+', '+r.exit[0].toFixed(6)+(r.turn?'<br>Turnaround: '+r.turn[1].toFixed(6)+', '+r.turn[0].toFixed(6):'')+'</p><p>Continuous recorded section '+(r.section+1)+'. '+(r.retrace?'The return repeats the same GPS track.':'Check that the travel direction is permitted.')+'</p><button class="budgetClip" data-budget-row="'+i+'">Download selected GPX</button></details>':'';
-  return '<article class="trip-card"><div class="trip-top"><div><h3>'+esc(r.name)+'</h3><div class="muted">'+esc(r.title)+' · '+esc(r.season)+'</div></div><div class="trip-km">'+fmt(r.total)+' km</div></div><p class="tie">'+fmt(Math.max(0,opts.km-r.total))+' km remaining</p><div class="journey-row"><strong>'+fmt(r.coverage)+' km recorded trail coverage</strong><div>'+fmt(r.road)+' road km · '+fmt(r.gps)+' GPX riding km</div><div class="muted">'+fmt(r.roadMin/60)+' road hours · '+esc(days)+'</div></div><p class="'+(r.quality.startsWith('GPS-assisted')||r.repair?'warn':'muted')+'">'+esc(r.quality)+(r.repair?' · inferred sequence; review':'')+'</p>'+(r.secondary?'<p>Added trail(s): '+esc(r.secondary)+'</p>':'')+coords+'</article>'
+  return '<article class="trip-card"><div class="trip-top"><div><h3>'+esc(r.name)+'</h3><div class="muted">'+esc(r.title)+' · '+esc(r.season)+'</div></div><div class="trip-km">'+fmt(r.total)+' km</div></div><p class="tie">'+fmt(Math.max(0,opts.km-r.total))+' km remaining</p><div class="journey-row"><strong>'+fmt(r.coverage)+' km recorded trail coverage</strong><div>'+fmt(r.road)+' road km · '+fmt(r.gps)+' GPX riding km</div><div class="muted">'+fmt(r.roadMin/60)+' road hours · '+esc(days)+'</div></div><p class="'+(r.quality.startsWith('GPS-assisted')||r.repair?'warn':'muted')+'">'+esc(r.quality)+(r.repair?' · inferred sequence; review':'')+'</p>'+(r.secondary?'<p>Added trail(s): '+esc(r.secondary)+'</p>':'')+coords+(typeof journeyPreviewHtml==='function'&&previewBudgetSpec(r)?journeyPreviewHtml(previewBudgetSpec(r)):'')+'</article>'
  }).join('')
 }
 function renderBudget(){
@@ -318,5 +318,6 @@ function initBudget(){
  $('budgetResults').addEventListener('click',e=>{const b=e.target.closest('button.budgetClip');if(b)budgetDownload(budgetVisibleResults[Number(b.dataset.budgetRow)],b)});
 }
 initBudget();
+
 
 
