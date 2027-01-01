@@ -65,12 +65,12 @@ function evaluate(c,p){
  const errors=pairs.map(([a,b])=>batchErrors.get(routeKey(c,a,b))).filter(Boolean);
  return {x,gaps,options,best,chosen,complete:known.length===4,done:legs.filter(validLeg).length,required:legs.length,errors:[...new Set(errors)],review:!!p.repair||gaps.length>0||!!x.duplicate_warning||known.length!==4||(x.imported&&!Array.isArray(x.gaps)&&Number(x.segments)>1)};
 }
-function allResults(c){return all().map(x=>{try{const p=makePlan(c,x),r=evaluate(c,p);return {...r,repair:p.repair,access:accessPreview(c,p,r)}}catch(e){return {x,gaps:[],options:[],best:[],chosen:null,complete:false,done:0,required:0,errors:[e.message],review:true}}})}
+function allResults(c){return all().map(x=>{try{const p=makePlan(c,x),r=evaluate(c,p);return {...r,repair:p.repair,access:accessPreview(c,p,r),legStatus:legDiagnostics(c,p)}}catch(e){return {x,gaps:[],options:[],best:[],chosen:null,complete:false,done:0,required:0,errors:[e.message],review:true}}})}
 function pct(n){return fmt(n)}
 function renderPlanner(){
  if(!$('planResults'))return;let c;try{c=config()}catch(e){$('batchStats').innerHTML='';$('planResults').innerHTML='<p class="muted">Set your base and Worker URL, then analyze the library.</p>';$('batchProgress').value=0;if(!running)$('routingStatus').textContent=e.message;return}
  const rows=allResults(c),done=rows.filter(r=>r.complete),some=rows.filter(r=>r.chosen),gapCount=rows.filter(r=>r.gaps.length).length;
- $('batchStats').innerHTML=[['Analyzed',done.length+' / '+rows.length],['Any computed',some.length],['With track gaps',gapCount],['Shortest known',some.length?fmt(Math.min(...some.map(r=>r.chosen.total)))+' km':'—']].map(([k,v])=>'<div class="stat"><strong>'+esc(v)+'</strong><small>'+esc(k)+'</small></div>').join('');
+ $('batchStats').innerHTML=[['All road legs routed',done.length+' / '+rows.length],['All 4 plans available',rows.filter(r=>r.options.filter(o=>o.available).length+(r.access?.length||0)===4).length+' / '+rows.length],['GPS-assisted trails',rows.filter(r=>r.access?.length).length],['Shortest ORS-backed',some.length?fmt(Math.min(...some.map(r=>r.chosen.total)))+' km':'—']].map(([k,v])=>'<div class="stat"><strong>'+esc(v)+'</strong><small>'+esc(k)+'</small></div>').join('');
  const work=new Map();for(const x of all()){try{for(const [a,b] of makePlan(c,x).pairs)work.set(routeKey(c,a,b),[a,b])}catch(_){}}
  const completed=[...work.values()].filter(([a,b])=>readLeg(c,a,b)).length;$('batchProgress').max=Math.max(1,work.size);$('batchProgress').value=completed;
  if(!running)$('routingStatus').textContent=completed+' / '+work.size+' distinct road connections available (saved results reused). '+(done.length===rows.length?'All trail comparisons calculated.':'Tap Analyze all trails to retry, or Recover missing routes.');
@@ -78,11 +78,11 @@ function renderPlanner(){
  let filtered=rows.filter(r=>(!m||(r.x.months||[]).includes(m))&&(!q||[r.x.state,r.x.name].join(' ').toLowerCase().includes(q))&&(!f||(f==='complete'?r.complete:r.review)));
  const val=(r)=>sort==='days'?r.chosen?.days?.[0]??Infinity:sort==='trail'?r.x.distance_km:r.chosen?.total??Infinity;
  filtered.sort((a,b)=>sort==='name'?(a.x.name||a.x.state).localeCompare(b.x.name||b.x.state):(a.complete===b.complete?0:a.complete?-1:1)||(val(a)-val(b))||(a.x.name||a.x.state).localeCompare(b.x.name||b.x.state));
- if(tableView){$('planResults').innerHTML='<p class="muted">Swipe the table horizontally to compare all four patterns.</p><div class="scroll"><table><thead><tr><th>Trail</th><th>Best</th><th>Total km</th><th>Est. days</th><th>A km</th><th>B km</th><th>C km</th><th>D km</th></tr></thead><tbody>'+filtered.map(r=>'<tr><td>'+esc(r.x.name||r.x.state)+(r.gaps.length||r.repair?' <span class="warn">†</span>':'')+'</td><td>'+esc(r.best.map(o=>o.code).join('/')||'—')+(r.complete?'':' *')+'</td><td><strong>'+(r.chosen?fmt(r.chosen.total):'—')+'</strong></td><td>'+(r.chosen?.days?r.chosen.days.join('–'):'—')+'</td>'+codes.map(code=>{const o=r.options.find(o=>o.code===code);return '<td class="'+(r.best.includes(o)?'tie':'')+'">'+(o?.available?fmt(o.total):'—')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div><p class="muted">† GPX gaps or inferred section order; review in Card view. * Comparison incomplete. Conditional access estimates are shown in Card view only.</p>';return}
+ if(tableView){$('planResults').innerHTML='<p class="muted">Swipe the table horizontally to compare all four patterns.</p><div class="scroll"><table><thead><tr><th>Trail</th><th>Best</th><th>Total km</th><th>Est. days</th><th>A km</th><th>B km</th><th>C km</th><th>D km</th></tr></thead><tbody>'+filtered.map(r=>'<tr><td>'+esc(r.x.name||r.x.state)+(r.gaps.length||r.repair?' <span class="warn">†</span>':'')+'</td><td>'+esc(r.best.map(o=>o.code).join('/')||(r.access?.length?'GPS '+r.access.filter(o=>Math.abs(o.total-r.access[0].total)<.1).map(o=>o.code).join('/'):'—'))+(r.complete?'':' *')+'</td><td><strong>'+(r.chosen?fmt(r.chosen.total):r.access?.length?fmt(r.access[0].total)+' GPS':'—')+'</strong></td><td>'+(r.chosen?.days?r.chosen.days.join('–'):r.access?.[0]?.days?r.access[0].days.join('–')+'*':'—')+'</td>'+codes.map(code=>{const o=r.options.find(o=>o.code===code);const f=r.access?.find(v=>v.code===code);return '<td class="'+(r.best.includes(o)||(!r.chosen&&f&&Math.abs(f.total-r.access[0].total)<.1)?'tie':'')+'">'+(o?.available?fmt(o.total):f?fmt(f.total)+' GPS':'—')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div><p class="muted">† GPX gaps or inferred section order; review in Card view. * Road-only comparison incomplete. GPS denotes a separate GPS-assisted plan with access/direction unverified.</p>';return}
  $('planResults').innerHTML='<p class="muted" style="font-size:13px">'+filtered.length+' trails shown · fully calculated results first. Distances are planning estimates, not certified trail access.</p>'+filtered.map((r,i)=>{
- const x=r.x,b=r.chosen,bs=r.best.map(o=>o.code).join(' / '),label=r.complete?'Shortest '+bs:b?'Lowest known '+bs:r.access?.length?'Conditional access only':'Not calculated';
- const options=r.options.map(o=>'<div class="journey-row '+(r.best.includes(o)?'best':'')+'"><div class="trip-top"><strong>'+o.code+' · '+esc(o.name)+'</strong><strong>'+ (o.available?fmt(o.total)+' km':'—')+'</strong></div>'+(o.available?'<div class="muted">'+fmt(o.trail)+' trail km · '+fmt(o.road)+' road km · '+fmt(o.roadMin/60)+' road h'+(o.gapKm?' (incl. '+fmt(o.gapKm)+' gap km)':'')+'</div>':'<div class="warn">Road leg missing</div>')+'</div>').join('');
- return '<details class="trip-card" '+(focusTrail===idOf(x)?'open':'')+'><summary><div class="trip-top"><div><h3>'+esc(x.name||x.state)+'</h3><div class="muted" style="font-size:12px">'+esc(x.state)+' · '+fmt(x.distance_km)+' GPS km · '+esc(x.published_season||'Season unknown')+'</div></div><div class="trip-km">'+(b?fmt(b.total)+' km':'—')+'</div></div><div class="trip-top" style="margin-top:7px"><span class="'+(r.complete?'tie':'warn')+'">'+esc(label)+'</span><span style="font-size:12px">'+(b?.days?b.days.join('–')+' est. days':'Days unknown')+'</span></div>'+(r.gaps.length?'<p class="warn">'+r.gaps.length+' segment gap(s) · '+(r.repair?'inferred order':'file-order routing')+'; verify trail sequence</p>':'')+(r.repair?'<p class="warn">Inferred section order · review required</p>':'')+(x.duplicate_warning?'<p class="warn">Possible duplicate</p>':'')+(!r.complete?'<p class="warn">'+r.done+'/'+r.required+' legs available</p>':'')+'</summary><div class="trip-details"><p>'+esc(x.published_duration||'Trail duration unknown')+' (publisher) · '+fmt(x.distance_km)+' km recorded trail</p><div class="journey-grid">'+options+'</div>'+(r.repair?'<p class="warn">'+esc(repairNote(r.repair))+'</p><button data-original-order="'+esc(idOf(x))+'">Use original file order</button>':'')+accessHtml(r)+(r.errors.length?'<p class="batch-bad">'+esc(r.errors.join('; '))+'</p>':'')+'<p class="muted">Reverse or retraced trail access is unverified. ORS uses car routing.</p>'+(x.page_url?'<a href="'+esc(x.page_url)+'" target="_blank" rel="noopener">Original trail details</a>':'')+'</div></details>'
+ const x=r.x,b=r.chosen,bs=r.best.map(o=>o.code).join(' / '),label=r.complete?'Shortest '+bs:b?'Lowest known '+bs:r.access?.length?'GPS-assisted · '+r.access.filter(o=>Math.abs(o.total-r.access[0].total)<.1).map(o=>o.code).join(' / '):'Not calculated';
+ const options=r.options.map(o=>{const f=r.access?.find(v=>v.code===o.code),best=r.best.includes(o)||(!r.chosen&&f&&Math.abs(f.total-r.access[0].total)<.1);return '<div class="journey-row '+(best?'best':'')+'"><div class="trip-top"><strong>'+o.code+' · '+esc(o.name)+'</strong><strong>'+(o.available?fmt(o.total)+' km':f?fmt(f.total)+' km':'—')+'</strong></div>'+(o.available?'<div class="muted">'+fmt(o.trail)+' trail km · '+fmt(o.road)+' road km · '+fmt(o.roadMin/60)+' road h'+(o.gapKm?' (incl. '+fmt(o.gapKm)+' gap km)':'')+'</div>':f?'<div class="warn">GPS-assisted · review access</div><div class="muted">'+fmt(f.road)+' road km + '+fmt(f.trail)+' original trail km + '+fmt(f.access)+' extra GPS km'+(f.days?' · '+f.days.join('–')+' est. days*':'')+'</div>':'<div class="warn">Road leg missing</div>')+'</div>'}).join('');
+ return '<details class="trip-card" '+(focusTrail===idOf(x)?'open':'')+'><summary><div class="trip-top"><div><h3>'+esc(x.name||x.state)+'</h3><div class="muted" style="font-size:12px">'+esc(x.state)+' · '+fmt(x.distance_km)+' GPS km · '+esc(x.published_season||'Season unknown')+'</div></div><div class="trip-km">'+(b?fmt(b.total)+' km':r.access?.length?fmt(r.access[0].total)+' km':'—')+'</div></div><div class="trip-top" style="margin-top:7px"><span class="'+(r.complete?'tie':'warn')+'">'+esc(label)+'</span><span style="font-size:12px">'+(b?.days?b.days.join('–')+' est. days':r.access?.[0]?.days?r.access[0].days.join('–')+' est. days*':'Days unknown')+'</span></div>'+(r.gaps.length?'<p class="warn">'+r.gaps.length+' segment gap(s) · '+(r.repair?'inferred order':'file-order routing')+'; verify trail sequence</p>':'')+(r.repair?'<p class="warn">Inferred section order · review required</p>':'')+(x.duplicate_warning?'<p class="warn">Possible duplicate</p>':'')+(!r.complete?'<p class="warn">'+r.done+'/'+r.required+' ORS legs'+(r.legStatus?.some(v=>v.access)?' · '+r.legStatus.filter(v=>!v.road&&v.access).length+' GPS-assisted legs':'')+'</p>':'')+'</summary><div class="trip-details"><p>'+esc(x.published_duration||'Trail duration unknown')+' (publisher) · '+fmt(x.distance_km)+' km recorded trail</p><div class="journey-grid">'+options+'</div>'+(r.repair?'<p class="warn">'+esc(repairNote(r.repair))+'</p><button data-original-order="'+esc(idOf(x))+'">Use original file order</button>':'')+accessHtml(r)+diagnosticHtml(r)+(r.errors.length?'<p class="batch-bad">'+esc(r.errors.join('; '))+'</p>':'')+'<p class="muted">Reverse or retraced trail access is unverified. ORS uses car routing.</p>'+(x.page_url?'<a href="'+esc(x.page_url)+'" target="_blank" rel="noopener">Original trail details</a>':'')+'</div></details>'
  }).join('')+(filtered.length?'':'<p>No trails match the filters.</p>');
  focusTrail='';
 }
@@ -114,7 +114,7 @@ async function runBatch(refresh=false){
 }
 $('autoRouteBtn').onclick=()=>runBatch(false);$('refreshBatch').onclick=()=>runBatch(true);$('stopBatch').onclick=()=>{paused=true;batchController?.abort();$('routingStatus').textContent='Pausing…'};
 $('batchView').onclick=()=>{tableView=!tableView;$('batchView').textContent=tableView?'Card view':'Table view';renderPlanner()};
-$('batchCsv').onclick=()=>{let c;try{c=config()}catch(e){$('routingStatus').textContent=e.message;return}let header=['Region','Trail','GPS km','Published duration','Published season','Base name','Pattern','Total km','Trail km','Road km','Gap road km','Road hours','Estimated min days','Estimated max days','Shortest known','All patterns calculated','Gap count','Status','Additional access GPS km','Sequence note'],lines=[header];for(const r of allResults(c)){for(const o of r.options.length?r.options:codes.map(code=>({code,available:false}))){lines.push([r.x.state,r.x.name||r.x.state,r.x.distance_km,r.x.published_duration,r.x.published_season,$('home').value,o.code,o.available?o.total.toFixed(2):'',o.available?o.trail.toFixed(2):'',o.available?o.road.toFixed(2):'',o.available?o.gapKm.toFixed(2):'',o.available?(o.roadMin/60).toFixed(2):'',o.days?.[0],o.days?.[1],r.best.includes(o),r.complete,r.gaps.length,o.available?'Calculated; trail access unverified':'Missing or invalid road legs','',repairNote(r.repair)])}for(const o of r.access||[]){lines.push([r.x.state,r.x.name||r.x.state,r.x.distance_km,r.x.published_duration,r.x.published_season,$('home').value,o.code,o.total.toFixed(2),o.trail.toFixed(2),o.road.toFixed(2),'',(o.roadMin/60).toFixed(2),'','',false,false,r.gaps.length,'Conditional access estimate; not verified',o.access.toFixed(2),repairNote(r.repair)])}}const quote=v=>'"'+String(v??'').replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"';download(new Blob([lines.map(a=>a.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'round_trip_analysis.csv')};
+$('batchCsv').onclick=()=>{let c;try{c=config()}catch(e){$('routingStatus').textContent=e.message;return}let header=['Region','Trail','GPS km','Published duration','Published season','Base name','Pattern','Total km','Trail km','Road km','Gap road km','Road hours','Estimated min days','Estimated max days','Shortest known','All patterns calculated','Gap count','Status','Additional access GPS km','Sequence note'],lines=[header];for(const r of allResults(c)){for(const o of r.options.length?r.options:codes.map(code=>({code,available:false}))){lines.push([r.x.state,r.x.name||r.x.state,r.x.distance_km,r.x.published_duration,r.x.published_season,$('home').value,o.code,o.available?o.total.toFixed(2):'',o.available?o.trail.toFixed(2):'',o.available?o.road.toFixed(2):'',o.available?o.gapKm.toFixed(2):'',o.available?(o.roadMin/60).toFixed(2):'',o.days?.[0],o.days?.[1],r.best.includes(o),r.complete,r.gaps.length,o.available?'Calculated; trail access unverified':'Missing or invalid road legs','',repairNote(r.repair)])}for(const o of r.access||[]){lines.push([r.x.state,r.x.name||r.x.state,r.x.distance_km,r.x.published_duration,r.x.published_season,$('home').value,o.code,o.total.toFixed(2),o.trail.toFixed(2),o.road.toFixed(2),'',(o.roadMin/60).toFixed(2),o.days?.[0]??'',o.days?.[1]??'',false,false,r.gaps.length,o.legs.every(v=>v.kind==='gps-junction')?'Recorded GPS junction; access not verified':'Conditional GPS access estimate; not verified',o.access.toFixed(2),repairNote(r.repair)])}}const quote=v=>'"'+String(v??'').replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"';download(new Blob([lines.map(a=>a.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'round_trip_analysis.csv')};
 
 function csvRows(rows){const keys=['state','name','distance_km','gps_points','published_duration','published_season','page_url','gpx','kml','imported'];return [keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n')};$('catalogCsv').onclick=()=>download(new Blob([csvRows(all())],{type:'text/csv'}),'trail_catalog.csv');$('catalogJson').onclick=()=>download(new Blob([JSON.stringify(all().map(({raw,...rest})=>rest),null,2)],{type:'application/json'}),'trail_catalog.json');
 // Local-only archive storage. The hosted shell contains no third-party catalog or tracks.
@@ -401,7 +401,7 @@ function endpointAccess(sections,point,home){
  return out.sort((a,b)=>a.km-b.km).slice(0,7)
 }
 function accessId(c,x,a,b){return JSON.stringify([repairStamp(x),routeKey(c,a,b)])}
-function getAccess(c,x,a,b){const k=accessId(c,x,a,b),v=accessEstimates[k];if(!v||!validLeg(v)||!Number.isFinite(v.access_km)||v.access_km<=0||v.access_km>6.2||!v.cached_at||Date.now()-v.cached_at>TTL||!validPoint(v.route_from)||!validPoint(v.route_to))return null;return v}
+function getAccess(c,x,a,b){const k=accessId(c,x,a,b),v=accessEstimates[k];if(!v||!validLeg(v)||!Number.isFinite(v.access_km)||v.access_km<=0||v.access_km>(v.kind==='gps-junction'?2*GPS_BRIDGE_LIMIT_KM:6.2)||!v.cached_at||Date.now()-v.cached_at>TTL||!validPoint(v.route_from)||!validPoint(v.route_to))return null;if(v.kind==='gps-junction'&&(!samePoint(v.route_from,v.route_to)||v.distance_km!==0||v.duration_min!==0||!Number.isFinite(v.gps_from_km)||!Number.isFinite(v.gps_to_km)||Math.abs(v.gps_from_km+v.gps_to_km-v.access_km)>.001))return null;return v}
 function accessPreview(c,p,exact){
  const legs=p.pairs.map(([a,b])=>readLeg(c,a,b)||getAccess(c,p.x,a,b));
  const options=codes.map((code,i)=>{
@@ -409,14 +409,16 @@ function accessPreview(c,p,exact){
   const access=indices.reduce((n,j)=>n+(legs[j].access_km||0),0);if(!access)return null;
   const road=indices.reduce((n,j)=>n+legs[j].distance_km,0),roadMin=indices.reduce((n,j)=>n+legs[j].duration_min,0),trail=Number(p.x.distance_km)*(i<2?1:2);
   if(!Number.isFinite(trail))return null;
-  return {code,road,roadMin,trail,access,total:road+trail+access,legs:indices.filter(j=>legs[j].access_km).map(j=>({name:legName(j),...legs[j]}))};
+  const daily=Math.max(20,Math.min(600,Number($('connDaily')?.value)||150)),published=publishedDays(p.x),passes=i<2?1:2,transit=Math.ceil(roadMin/60/c.hours+access/daily);return {code,road,roadMin,trail,access,daily,total:road+trail+access,days:published?[published[0]*passes+transit,published[1]*passes+transit]:null,legs:indices.filter(j=>legs[j].access_km).map(j=>({j,name:pairLabel(j),...legs[j]}))};
  }).filter(Boolean).sort((a,b)=>a.total-b.total);
  return options
 }
 function repairNote(p){return p?'Inferred section order '+p.order.map(([i,d])=>(i+1)+(d?' reversed':'')).join(' → ')+'; straight-line gaps '+fmt(p.oldGap)+' → '+fmt(p.newGap)+' km. Verify direction and permits. Original GPS files unchanged.':''}
 function accessHtml(r){
- if(!r.access?.length)return '';
- return '<div class="notice"><strong>Conditional access estimates — not verified road-only routes</strong><p>ORS found a road route between nearby points on the recorded trail. Extra recorded-track access is counted separately; passability and riding time are unknown. These estimates do not enter confirmed route rankings or connected-trail recommendations.</p>'+r.access.map(o=>'<div style="margin-top:8px"><strong>'+o.code+' · '+fmt(o.total)+' km</strong><div>'+fmt(o.road)+' road km + '+fmt(o.trail)+' trail km + '+fmt(o.access)+' additional recorded-track km</div><details><summary>Review access points</summary>'+o.legs.map(v=>'<p>'+esc(v.name)+' · '+fmt(v.access_km)+' km added; road starts '+esc(xy(v.route_from).map(n=>n.toFixed(5)).join(', '))+' and ends '+esc(xy(v.route_to).map(n=>n.toFixed(5)).join(', '))+'</p>').join('')+'</details></div>').join('')+'</div>'
+ if(!r.access?.length&&!r.legStatus?.some(v=>v.access?.kind==='gps-junction'))return '';
+ const bridgeLegs=(r.legStatus||[]).filter(v=>v.access?.kind==='gps-junction');
+ const junctions=bridgeLegs.map(({j,name,access:v})=>'<div class="journey-row"><strong>'+esc(name)+' · '+fmt(v.access_km)+' GPS km</strong><div>'+fmt(v.gps_from_km)+' + '+fmt(v.gps_to_km)+' km via exact shared recorded point.</div><button data-gap-track="'+j+'" data-gap-id="'+esc(idOf(r.x))+'">Download connector GPX</button></div>').join('');
+ return '<div class="notice"><strong>GPS-assisted journey · review access</strong><p>Road distances are ORS-backed. Additional GPS km follow actual recorded track points, including retraced sections; no invented straight-line road. Riding direction and current access are unverified. GPS-assisted plans remain separate from ORS-only rankings and connected-trail recommendations.</p>'+junctions+(r.access.length?'<p class="muted">*Days use publisher trail duration, ORS road time and assumed extra GPS riding pace; actual access and time may differ.</p>':'')+'</div>'
 }
 function noRoad(e){return /no drivable|no routable|no route found|could not find point|route not found/i.test(e.message||'')}
 async function findAccess(c,x,sections,a,b,budget,failed){
@@ -440,8 +442,8 @@ async function recoverRoutes(){
  if(running||archiveBusy)return;let c;try{c=config()}catch(e){$('routingStatus').textContent=e.message;return}
  const unresolved=allResults(c).filter(r=>!r.complete);
  if(!unresolved.length){$('routingStatus').textContent='No missing road connections to recover.';return}
- if(!confirm('Try exact shared-endpoint sequence repair and nearby recorded trail access points for '+unresolved.length+' incomplete trail(s)? Original GPX files are untouched. Estimates requiring extra trail riding stay separate from exact road routes. Up to 40 new ORS requests per run.'))return;
- saveSettings();paused=false;lock(true);const budget={left:40},failed=new Set();let repaired=0,added=0,exact=0,notice='';
+ if(!confirm('Try exact shared-endpoint sequence repair, shared GPS junctions and nearby recorded trail access points for '+unresolved.length+' incomplete trail(s)? Original GPX files are untouched. Estimates requiring extra trail riding stay separate from exact road routes. Up to 40 new ORS requests per run.'))return;
+ saveSettings();paused=false;lock(true);const budget={left:40},failed=new Set();let repaired=0,added=0,exact=0,gps=0,notice='';
  try{
   for(const r of unresolved){
    if(paused||budget.left<=0)break;const x=r.x;
@@ -449,9 +451,10 @@ async function recoverRoutes(){
    let sections;try{const {text,ext}=await rawConnectedTrack(x);sections=coordsFromTrack(text,ext)}catch(e){continue}
    if(!currentRepair(x)){const proposed=inferOrder(x,sections);if(proposed){repairs[idOf(x)]=proposed;saveRecovery();repaired++;connectionRun=null}}
    const p=makePlan(c,x);
-   for(const [a,b] of p.pairs){
+   for(const [j,[a,b]] of p.pairs.entries()){
     if(paused||budget.left<=0)break;
     if(readLeg(c,a,b))continue;
+    if(j>=4){const old=getAccess(c,x,a,b);if(old?.kind==='gps-junction')continue;const bridge=findGpsBridge(sections,a,b);if(bridge){storeGpsBridge(c,x,a,b,bridge);batchErrors.delete(routeKey(c,a,b));batchErrors.delete(routeKey(c,b,a));gps++;continue}}
     const k=routeKey(c,a,b);
     $('routingStatus').textContent='Recovering '+(x.name||x.state)+' · '+budget.left+' requests remaining';
     try{budget.left--;await requestLeg(c,a,b);batchErrors.delete(k);exact++;continue}
@@ -461,15 +464,79 @@ async function recoverRoutes(){
    }
    renderPlanner();
   }
-  notice=(paused?'Paused. ':budget.left<=0?'Recovery request limit reached. ':'Recovery finished. ')+repaired+' inferred section order(s), '+exact+' exact road leg(s), '+added+' conditional access estimate(s). Expand affected trail cards to review.';
+  notice=(paused?'Paused. ':budget.left<=0?'Recovery request limit reached. ':'Recovery finished. ')+repaired+' inferred section order(s), '+exact+' exact road leg(s), '+added+' conditional access estimate(s), '+gps+' exact recorded GPS junction(s). Expand affected trail cards to review.';
  }catch(e){notice='Recovery stopped: '+e.message+'. Successful road legs and access estimates saved.'}
  finally{lock(false);connectionRun=null;renderPlanner();$('routingStatus').textContent=notice||'Recovery stopped.'}
 }
 $('recoverRoutes').onclick=recoverRoutes;
 $('planResults').addEventListener('click',event=>{
- const b=event.target.closest('button[data-original-order]');if(!b||running)return;
+ const d=event.target.closest('button[data-gap-track]');if(d){exportGapConnector(d.dataset.gapId,Number(d.dataset.gapTrack));return}const b=event.target.closest('button[data-original-order]');if(!b||running)return;
  delete repairs[b.dataset.originalOrder];saveRecovery();connectionRun=null;renderPlanner();
 });
 
+// A real recorded GPS junction can bridge a failed internal road transfer.
+// Only EXACTLY shared recorded points are eligible. No invented straight-line connector.
+const GPS_BRIDGE_LIMIT_KM=25;
+function pointKey(p){return p[0]+','+p[1]}
+function endpointPrefixes(sections,endpoint,limit=GPS_BRIDGE_LIMIT_KM){
+ const out=new Map();
+ for(let section=0;section<sections.length;section++){
+  const points=sections[section];
+  for(const reverse of [false,true]){
+   const start=reverse?points.at(-1):points[0];if(!samePoint(endpoint,start))continue;
+   let distance=0,prev=start;
+   for(let i=0;i<points.length;i++){
+    const at=reverse?points.length-1-i:i,p=points[at];
+    if(i)distance+=geo(prev,p);prev=p;
+    if(distance>limit)break;
+    const key=pointKey(p),old=out.get(key);
+    if(!old||distance<old.km)out.set(key,{p,km:distance,section,reverse,at});
+   }
+  }
+ }
+ return out
+}
+function findGpsBridge(sections,a,b,limit=GPS_BRIDGE_LIMIT_KM){
+ if(samePoint(a,b))return null;
+ const left=endpointPrefixes(sections,a,limit),right=endpointPrefixes(sections,b,limit);
+ let best=null;
+ for(const [key,x] of left){const y=right.get(key);if(!y)continue;
+  const km=x.km+y.km;if(km>0&&(!best||km<best.km-1e-9))best={km,junction:x.p,left:x,right:y};
+ }
+ return best
+}
+function bridgePoints(sections,bridge){
+ const prefix=v=>{const s=sections[v.section];return v.reverse?s.slice(v.at).reverse():s.slice(0,v.at+1)};
+ const a=prefix(bridge.left),b=prefix(bridge.right).reverse();
+ if(!a.length||!b.length||!samePoint(a.at(-1),b[0]))throw Error('Recorded junction no longer matches');
+ return [...a,...b.slice(1)]
+}
+function storeGpsBridge(c,x,a,b,g){
+ if(!g)return null;
+ const v={kind:'gps-junction',distance_km:0,duration_min:0,access_km:g.km,route_from:g.junction,route_to:g.junction,gps_from_km:g.left.km,gps_to_km:g.right.km,cached_at:Date.now()};
+ accessEstimates[accessId(c,x,a,b)]=v;
+ accessEstimates[accessId(c,x,b,a)]={...v,gps_from_km:v.gps_to_km,gps_to_km:v.gps_from_km};
+ saveRecovery();return v
+}
+function pairLabel(j){return ['Home → Start','Start → Home','Home → Finish','Finish → Home'][j]||'Internal gap '+(Math.floor((j-4)/2)+1)+(j%2?' · reverse':' · forward')}
+function legDiagnostics(c,p){
+ return p.pairs.map(([a,b],j)=>{const road=readLeg(c,a,b),access=road?null:getAccess(c,p.x,a,b);return {j,name:pairLabel(j),road,access,error:batchErrors.get(routeKey(c,a,b))||''}});
+}
+function diagnosticHtml(r){
+ if(r.complete||!r.legStatus?.length)return '';
+ return '<details style="margin-top:12px"><summary>Review individual connections ('+r.legStatus.filter(v=>!v.road&&!v.access).length+' unresolved)</summary>'+r.legStatus.map(v=>'<div class="journey-row"><strong>'+esc(v.name)+'</strong><div>'+(v.road?fmt(v.road.distance_km)+' km · ORS':v.access?.kind==='gps-junction'?fmt(v.access.access_km)+' km · recorded GPS junction (direction unverified)':v.access?fmt(v.access.distance_km)+' road km + '+fmt(v.access.access_km)+' additional GPS km':esc(v.error||'Road route missing'))+'</div></div>').join('')+'</details>'
+}
+async function exportGapConnector(id,j){
+ const x=all().find(r=>idOf(r)===id);if(!x||running)return;
+ try{const c=config(),p=makePlan(c,x),pair=p.pairs[j];if(j<4||!pair||getAccess(c,x,...pair)?.kind!=='gps-junction')throw Error('No exact GPS connector saved');
+  const raw=await rawConnectedTrack(x),sections=coordsFromTrack(raw.text,raw.ext),g=findGpsBridge(sections,...pair);
+  if(!g)throw Error('No exact recorded junction found');const points=bridgePoints(sections,g);
+  const label=(x.name||x.state)+' gap '+(Math.floor((j-4)/2)+1)+(j%2?' reverse':' forward');
+  const xml='<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Trail Atlas" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>'+esc(label)+'</name><desc>Recorded GPX connection at an exact shared point; verify direction and access.</desc><trkseg>'+points.map(p=>'<trkpt lat="'+p[1]+'" lon="'+p[0]+'"/>').join('')+'</trkseg></trk></gpx>';
+  download(new Blob([xml],{type:'application/gpx+xml'}),(id.replace(/[^a-zA-Z0-9_-]/g,'_')||'trail')+'-gap-'+(Math.floor((j-4)/2)+1)+(j%2?'-reverse':'')+'.gpx');
+ }catch(e){alert(e.message)}
+}
+
 render();nav('planner');initializePrivateLibrary();</script></body></html>
+
 
