@@ -1,9 +1,9 @@
-// Trail Atlas routing Worker, v2. Keep ORS_API_KEY as a Cloudflare secret.
+// Trail Atlas routing Worker, v3. Keep ORS_API_KEY as a Cloudflare secret.
 // ALLOWED_ORIGIN is the exact HTTPS origin of the existing Trail Atlas site.
 // No private data or credentials belong in this file.
 const pointOK=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90;
 const finiteNonnegative=n=>Number.isFinite(n)&&n>=0;
-const ORS_ROOT='https://api.openrouteservice.org/v2/directions/driving-car/';
+const ORS_ROOT='https://api.heigit.org/openrouteservice/v2/directions/driving-car/';
 function allowedOrigin(env){try{const u=new URL(String(env.ALLOWED_ORIGIN||''));return u.protocol==='https:'&&!u.username&&!u.password?u.origin:null}catch{return null}}
 function response(status,data,origin){return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store','Vary':'Origin',...(origin?{'Access-Control-Allow-Origin':origin}: {})}})}
 async function routeORS(env,from,to,details,fetcher=fetch){
@@ -12,6 +12,7 @@ async function routeORS(env,from,to,details,fetcher=fetch){
  if(!res.ok){
   const code=data.error?.code;let message;
   if(res.status===429)message='ORS rate limit reached (429). Retry later.';
+  else if(res.status===410)message='ORS endpoint retired (410). Check the current HeiGIT API endpoint in the Worker.';
   else if(res.status===401||res.status===403)message='ORS authorization failed ('+res.status+'). Check the Worker secret.';
   else if(code===2010||code===2009||res.status===404)message='No drivable road route found';
   else message='ORS request failed ('+res.status+')'+(Number.isInteger(code)?' · code '+code:'');

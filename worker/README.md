@@ -6,6 +6,13 @@ POST `/route`. Existing `{from,to}` summary requests still receive
 `details_version: 1`, the ORS LineString coordinates in longitude/latitude
 order, and structured turn-by-turn steps. Only selected missing legs are fetched.
 
+## ORS API migration
+
+Worker v3 uses `https://api.heigit.org/openrouteservice/v2/directions/driving-car/`.
+The previous `api.openrouteservice.org` endpoint was retired on 24 November 2026
+and can return HTTP 410. The existing API key still works with the new URL.
+See the [official announcement](https://ask.openrouteservice.org/t/url-api-openrouteservice-org-removed/8189).
+
 ## Install
 
 1. Open the Cloudflare dashboard, Workers & Pages, then the existing

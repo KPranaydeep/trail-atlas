@@ -4,6 +4,7 @@ const env={ALLOWED_ORIGIN:'https://example.invalid/',ORS_API_KEY:'secret-unit-te
 const origin='https://example.invalid',payload={from:[80,17],to:[80.2,17.2]};
 let rateLimited=false;
 globalThis.fetch=async(url,init)=>{
+ assert.ok(['https://api.heigit.org/openrouteservice/v2/directions/driving-car/json','https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson'].includes(url),'Use the active HeiGIT directions endpoint');
  const p=JSON.parse(init.body);calls.push({url,p});assert.equal(init.headers.Authorization,env.ORS_API_KEY);
  if(rateLimited)return Response.json({error:{code:2099}},{status:429});
  const data={summary:{distance:12345,duration:900},segments:[{steps:[{instruction:'Turn left',name:'Road A',distance:100,duration:15,way_points:[0,1]}]}]};
