@@ -308,7 +308,7 @@ function initBudget(){
  months.forEach((m,i)=>$('budgetMonth').add(new Option(m,String(i+1))));
  try{const s=JSON.parse(localStorage.getItem('trail-atlas-budget-settings-v1')||'{}');if(Number.isFinite(s.km)&&s.km>=10&&s.km<=50000&&s.km%10===0)$('budgetKm').value=s.km;if(Number.isInteger(s.month)&&s.month>=0&&s.month<=12)$('budgetMonth').value=String(s.month||'');if(typeof s.partial==='boolean')$('budgetPartial').checked=s.partial;if(['coverage','closest','shortest'].includes(s.sort))$('budgetSort').value=s.sort;if(['','full','partial','combined'].includes(s.kind))$('budgetKind').value=s.kind}catch(_){}
  $('openBudget').onclick=()=>{nav('budget');window.scrollTo(0,0)};
- $('budgetEditBase').onclick=()=>{nav('planner');window.scrollTo(0,0)};
+ $('budgetEditBase').onclick=()=>{if(typeof baseOpenPicker==='function')baseOpenPicker('budget');else{nav('planner');window.scrollTo(0,0)}};
  for(const [id,delta] of [['budgetMinus',-10],['budgetPlus',10]])$(id).onclick=()=>{let km=Number($('budgetKm').value)||500;$('budgetKm').value=Math.max(10,Math.min(50000,Math.round(km/10)*10+delta));budgetChange()};
  let budgetInputTimer; $('budgetKm').addEventListener('input',()=>{clearTimeout(budgetInputTimer);budgetInputTimer=setTimeout(budgetChange,180)});['budgetKm','budgetMonth','budgetPartial'].forEach(id=>$(id).addEventListener('change',budgetChange));
  ['budgetSort','budgetKind'].forEach(id=>$(id).addEventListener('change',()=>{budgetShown=40;renderBudget()}));
@@ -318,4 +318,5 @@ function initBudget(){
  $('budgetResults').addEventListener('click',e=>{const b=e.target.closest('button.budgetClip');if(b)budgetDownload(budgetVisibleResults[Number(b.dataset.budgetRow)],b)});
 }
 initBudget();
+
 
