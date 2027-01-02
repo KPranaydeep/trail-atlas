@@ -151,7 +151,16 @@ function previewDraw(state){
  const canvas=state.canvas,rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
  const w=rect.width,h=rect.height,dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
  const ctx=canvas.getContext('2d');if(!ctx)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#f3f7f3';ctx.fillRect(0,0,w,h);
- const {project,scale}=previewProjection(state.bounds,w,h,state.zoom,state.pan);
+ // A swipe through a map should not push the entire route off the screen.
+ const {scale}=previewProjection(state.bounds,w,h,state.zoom);
+ const b=state.bounds,cos=Math.max(.02,Math.cos((b.north+b.south)*Math.PI/360));
+ const span=[(b.east-b.west)*cos,(b.north-b.south)];
+ state.pan=state.pan.map((p,i)=>{
+  const max=Math.max(0,(span[i]*scale-(i?h:w)+82)/2);
+  return Math.min(max,Math.max(-max,p))
+ });
+ const {project}=previewProjection(b,w,h,state.zoom,state.pan);
+ if(canvas.style)canvas.style.touchAction=state.zoom>1?'none':'pan-y';
  // Grid provides an unobstructed offline geographic view. North remains up.
  ctx.strokeStyle='#e2ebe3';ctx.lineWidth=1;
  for(let x=0;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
@@ -174,13 +183,13 @@ function previewDraw(state){
 function previewCleanup(state){if(typeof roadStopPreview==='function')roadStopPreview(state);if(state?.map){state.map.remove();state.map=null}if(state?.resize)state.resize.disconnect();if(state?.frame)cancelAnimationFrame(state.frame);previewOnline.delete(state);previewActive.delete(state)}
 function previewRender(detail,model){
  const body=detail.querySelector('.route-preview-body'),kinds=new Set((typeof roadMapLines==='function'?roadMapLines(model):model.lines).map(l=>l.kind)),labels={primary:'Recorded trail',secondary:'Added recorded trail',access:'Extra recorded GPS access',road:'Road detail not loaded','road-real':'ORS road route',snap:'Unrouted access offset',unknown:'Unresolved / unmapped link'};
- body.innerHTML='<p class="route-sequence">'+esc(model.sequence)+'</p><div class="route-frame"><canvas class="route-canvas" role="img" aria-label="Geographic preview of the selected journey. Solid coloured lines show recorded GPS tracks and loaded ORS road routes. Dashed lines are unresolved or schematic connections."></canvas><div class="route-zoom"><button type="button" data-preview-zoom="in" aria-label="Zoom in">+</button><button type="button" data-preview-zoom="out" aria-label="Zoom out">−</button><button type="button" data-preview-zoom="fit">Fit</button></div></div><div class="route-legend">'+[...kinds].map(k=>'<span><i class="route-swatch '+(['road','unknown','snap'].includes(k)?'dashed':'')+'" style="--route-colour:'+PREVIEW_COLORS[k]+'"></i>'+esc(labels[k])+'</span>').join('')+'</div><p class="muted route-fine">Blue solid lines follow ORS road geometry. Dashed links are schematic or unrouted. Drag or zoom to inspect.</p>'+model.notes.map(n=>'<p class="warn route-fine">'+esc(n)+'</p>').join('')+(!model.walking&&typeof roadDetailPanelHtml==='function'?roadDetailPanelHtml(model):'')+'<button type="button" class="route-street-toggle">Show street map (online)</button><div class="route-street hide"></div><p class="route-map-status muted route-fine" aria-live="polite"></p>';
+ body.innerHTML='<p class="route-sequence">'+esc(model.sequence)+'</p><div class="route-frame"><canvas class="route-canvas" role="img" aria-label="Geographic preview of the selected journey. Solid coloured lines show recorded GPS tracks and loaded ORS road routes. Dashed lines are unresolved or schematic connections."></canvas><div class="route-zoom"><button type="button" data-preview-zoom="in" aria-label="Zoom in">+</button><button type="button" data-preview-zoom="out" aria-label="Zoom out">−</button><button type="button" data-preview-zoom="fit">Fit</button></div></div><div class="route-legend">'+[...kinds].map(k=>'<span><i class="route-swatch '+(['road','unknown','snap'].includes(k)?'dashed':'')+'" style="--route-colour:'+PREVIEW_COLORS[k]+'"></i>'+esc(labels[k])+'</span>').join('')+'</div><p class="muted route-fine">Blue solid lines follow ORS road geometry. Dashed links are schematic or unrouted. Zoom in to drag on touchscreens. Fit resets the view.</p>'+model.notes.map(n=>'<p class="warn route-fine">'+esc(n)+'</p>').join('')+(!model.walking&&typeof roadDetailPanelHtml==='function'?roadDetailPanelHtml(model):'')+'<button type="button" class="route-street-toggle">Show street map (online)</button><div class="route-street hide"></div><p class="route-map-status muted route-fine" aria-live="polite"></p>';
  const state={detail,model,canvas:body.querySelector('canvas'),bounds:previewBounds(model),zoom:1,pan:[0,0],map:null,frame:null};
  previewStates.set(detail,state);previewActive.add(state);const draw=()=>{if(state.frame)cancelAnimationFrame(state.frame);state.frame=requestAnimationFrame(()=>{state.frame=null;previewDraw(state)})};
  state.resize=new ResizeObserver(draw);state.resize.observe(state.canvas);draw();
  body.querySelectorAll('[data-preview-zoom]').forEach(b=>b.onclick=()=>{const v=b.dataset.previewZoom;if(v==='fit'){state.zoom=1;state.pan=[0,0]}else{state.zoom=Math.max(.5,Math.min(40,state.zoom*(v==='in'?1.5:1/1.5)));}draw()});
  let drag=null;const cv=state.canvas;
- cv.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,p:state.pan.slice()};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointerdown',e=>{if(state.zoom<=1)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,p:state.pan.slice()};cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){state.pan=[drag.p[0]+e.clientX-drag.x,drag.p[1]+e.clientY-drag.y];draw()}});
  for(const t of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,()=>{drag=null});
  body.querySelector('.route-street-toggle').onclick=()=>previewStreet(state);if(typeof roadPanelWire==='function')roadPanelWire(state);

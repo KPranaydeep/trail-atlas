@@ -1,5 +1,5 @@
 'use strict';
-// Independent, directional IndexedDB cache. Never bloats the existing summary/localStorage cache.
+// Shared, directional IndexedDB cache. Never bloats the existing summary/localStorage cache.
 const ROAD_DETAIL_PREFIX='route-detail-v1:';
 const roadDetailMemory=new Map();let roadDetailRun=null;
 function roadDetailKey(ref){return ROAD_DETAIL_PREFIX+routeKey({worker:ref.worker},ref.a,ref.b)}
@@ -14,8 +14,9 @@ async function roadRead(ref){
  return null
 }
 async function roadFetch(ref,job){
- const existing=await roadRead(ref);if(existing&&(!job.batch||!job.freshSummary||Date.now()-existing.cached_at<=TTL))return existing;
+ const existing=job.force?null:await roadRead(ref);if(existing&&(!job.batch||!job.freshSummary||Date.now()-existing.cached_at<=TTL))return existing;
  if(job.stop||(job.batch?paused:running))throw Object.assign(Error('Road detail loading paused; saved results are kept.'),{stop:true});
+ if(job.requests>=job.limit)throw Object.assign(Error("Request limit reached."),{stop:true});
  const delay=Math.max(0,1750-(Date.now()-lastRequest));if(delay)await sleep(delay);
  if(job.stop||(job.batch?paused:running))throw Object.assign(Error('Road detail loading paused; saved results are kept.'),{stop:true});
  lastRequest=Date.now();const controller=new AbortController();job.controller=controller;if(job.batch)batchController=controller;
@@ -73,7 +74,7 @@ function roadDetailPanelHtml(model){
  const snap=a.snap>.02?'<p class="warn route-fine">Road network snapping leaves '+fmt(a.snap)+' km total straight-line access offset. Small dotted links are not ORS-routed; verify access. GPX export keeps segments separate.</p>':'';
  const missing=a.missing.size,ready=roadExportReady(model);
  return '<div class="route-road-panel"><div class="trip-top"><strong>Turn-by-turn roads</strong><span class="muted route-fine">'+a.done.length+'/'+a.legs.length+' legs saved</span></div>'+
- (missing?'<button class="primary route-load-roads" type="button">Load road directions · '+missing+' new request'+(missing===1?'':'s')+'</button><p class="muted route-fine">Only missing roads in this journey are requested. Previously calculated distances stay unchanged.</p>':'')+
+ (missing?'<button class="primary route-load-roads" type="button">Retry missing directions · '+missing+' new request'+(missing===1?'':'s')+'</button><p class="muted route-fine">Run Analyze all trails to fill missing directions across the library, or retry this journey here.</p>':'')+
  '<p class="route-detail-status muted route-fine" role="status" aria-live="polite"></p>'+warning+snap+
  (a.done.length?'<details class="route-turn-list"><summary>Turn-by-turn instructions · '+a.done.reduce((n,l)=>n+l.detail.steps.length,0)+' steps</summary>'+a.legs.map((l,i)=>l.detail?'<details class="route-turn-leg" data-turn-leg="'+i+'"><summary>'+esc(l.label)+' · '+fmt(l.detail.distance_km)+' km</summary><div class="route-turn-content"></div></details>':'').join('')+'</details><p class="muted route-fine">Road routing: <a href="https://openrouteservice.org/" target="_blank" rel="noopener">openrouteservice.org</a> (driving-car) · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Recorded trail riding is not turn-by-turn road navigation.</p>':'')+
  (a.done.some(l=>!l.detail.persisted)?'<p class="warn route-fine">Storage unavailable: some details are saved for this session only.</p>':'')+

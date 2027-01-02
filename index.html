@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trail Atlas — Installable Explorer</title><meta name="trail-atlas-version" content="14"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#143d30"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="hikes.css?v=14"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trail Atlas — Installable Explorer</title><meta name="trail-atlas-version" content="15"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#143d30"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="hikes.css?v=15"><style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f3f6f3;color:#193529}*{box-sizing:border-box}body{margin:0}header{background:#143d30;color:#fff;padding:20px 16px}header .wrap,main{max-width:1180px;margin:auto}h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:#d6e9de}main{padding:16px}nav{display:flex;gap:8px;overflow:auto;margin-bottom:14px}button,.btn{border:1px solid #b5c9bd;background:white;color:#143d30;border-radius:10px;padding:10px 13px;cursor:pointer;font-weight:650;white-space:nowrap}button.active,button.primary{background:#176448;color:white;border-color:#176448}button:disabled{opacity:.45;cursor:not-allowed}section.panel,.card{background:white;border:1px solid #dbe5dc;border-radius:14px;padding:16px;margin-bottom:12px}h2{font-size:19px;margin:0 0 12px}h3{margin:0 0 6px;font-size:16px}.muted,small{color:#64776b}p{line-height:1.5}input,select,textarea{width:100%;border:1px solid #c7d6cc;border-radius:9px;padding:11px;font:inherit;background:white;color:#193529}label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{padding:13px;border-radius:12px;background:#e9f3ec}.stat strong{display:block;font-size:24px}.stat small{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}a{color:#176448}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid #e2e9e3}th{background:#f2f6f2;position:sticky;top:0}.scroll{overflow:auto;max-height:500px}.pill{display:inline-block;background:#e6f2e8;padding:4px 8px;border-radius:30px;font-size:12px}.notice{border-left:4px solid #bb8b38;padding:10px;background:#fff8e8;margin:12px 0}.bar{height:10px;border-radius:10px;background:#e7eee8;overflow:hidden}.bar span{display:block;height:100%;background:#27835b}#status{font-size:13px;white-space:pre-wrap}.hide{display:none!important}@media(max-width:550px){.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}main{padding:10px}section.panel{padding:12px}}@media print{nav,.actions,input,select,button{display:none!important}}
 .journey-grid{display:grid;gap:8px;margin-top:10px}.journey-row{border:1px solid #dbe5dc;background:#f7faf7;border-radius:10px;padding:10px}.journey-row.best{border-color:#27835b;background:#e9f5ec}.trip-card{border:1px solid #dbe5dc;border-radius:12px;padding:13px;margin-bottom:9px}.trip-card summary{cursor:pointer;list-style:none}.trip-card summary::-webkit-details-marker{display:none}.trip-top{display:flex;justify-content:space-between;gap:10px;align-items:start}.trip-km{font-weight:750;font-size:19px;white-space:nowrap}.trip-card p{margin:6px 0}.trip-card[open] summary{padding-bottom:10px;border-bottom:1px solid #dbe5dc}.warn{color:#936314;font-size:12px}.trip-details{font-size:13px}.batch-bad{color:#a33}.tie{color:#176448;font-weight:700}progress{height:10px}@media(max-width:550px){.trip-km{font-size:17px}}@media(max-width:550px){#connect .journey-row .trip-top{display:block}#connect .conn-download{margin-top:8px}#connect .trip-card .trip-top{flex-wrap:wrap}}
 
@@ -11,7 +11,7 @@
 .route-preview-body{padding:0 10px 10px;min-width:0}.route-preview-body p{margin:7px 0}
 .route-sequence{font-weight:650;font-size:13px;color:#234e3d}
 .route-frame{position:relative;border-radius:8px;overflow:hidden;border:1px solid #d6e3d9;background:#f3f7f3}
-.route-canvas{display:block;width:100%;height:clamp(250px,54vw,380px);touch-action:none;cursor:grab}
+.route-canvas{display:block;width:100%;height:clamp(250px,54vw,380px);touch-action:pan-y;cursor:grab}
 .route-canvas:active{cursor:grabbing}.route-zoom{position:absolute;top:7px;right:7px;display:flex;flex-direction:column;gap:4px}
 .route-preview .route-zoom button{padding:5px 8px;min-width:32px;min-height:32px;width:auto;background:#fff;font-weight:700;font-size:13px;line-height:1.2}
 .route-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:9px 0;font-size:12px}
@@ -29,7 +29,7 @@
 .route-steps{margin:0;padding-left:22px;font-size:13px}
 .route-steps li{padding:7px 0;border-bottom:1px solid #e0e7e1}
 .route-steps li span{display:block;overflow-wrap:anywhere}.route-steps li small{color:#526f60}
-</style></head><body><header><div class="wrap"><h1>Trail Atlas <span style="font-size:12px;opacity:.8">Rides + hikes · v14</span></h1><p>Private trail library · Offline app · Online road routing</p></div></header><main><nav id="tabs"><button data-tab="library" class="active">Library</button><button data-tab="hikes">Hikes</button><button data-tab="import">Import trails</button><button data-tab="analytics">Analytics</button><button data-tab="planner">Round trips</button><button data-tab="budget">By km</button><button data-tab="connect">Connect trails</button><button data-tab="export">Backup</button></nav><div id="hikes" class="hide"></div>
+</style></head><body><header><div class="wrap"><h1>Trail Atlas <span style="font-size:12px;opacity:.8">Rides + hikes · v15</span></h1><p>Private trail library · Offline app · Online road routing</p></div></header><main><nav id="tabs"><button data-tab="library" class="active">Library</button><button data-tab="hikes">Hikes</button><button data-tab="import">Import trails</button><button data-tab="analytics">Analytics</button><button data-tab="planner">Round trips</button><button data-tab="budget">By km</button><button data-tab="connect">Connect trails</button><button data-tab="export">Backup</button></nav><div id="hikes" class="hide"></div>
 <div id="library"><section class="panel"><h2>Trail library</h2><div class="stats" id="overview"></div><div class="filters" style="margin-top:14px"><div><label>Search</label><input id="search" placeholder="State, description, name"></div><div><label>State</label><select id="state"><option value="">All states</option></select></div><div><label>Suitable month</label><select id="month"><option value="">Any month</option></select></div><div><label>Distance</label><select id="distance"><option value="">All distances</option><option value="short">Under 300 km</option><option value="medium">300–999 km</option><option value="long">1,000+ km</option></select></div><div><label>Sort</label><select id="sort"><option value="state">State / name</option><option value="asc">Shortest first</option><option value="desc">Longest first</option></select></div></div></section><div id="cards" class="grid"></div></div>
 <div id="import" class="hide"><section class="panel" id="setupPanel"><h2>Import all trails from ZIP</h2><p>Select your existing <strong>Trail_Atlas_Batch_Full.zip</strong>. All trails and state/month metadata will be imported together. No extraction needed.</p><label for="archiveFile">Full library ZIP</label><input id="archiveFile" type="file" accept=".zip,application/zip"><div class="actions"><button id="archiveImport" class="primary">Import full ZIP</button><button id="goRoundTrips" class="hide">Analyze all trails →</button><button id="restoreAll1">Restore saved setup &amp; routes</button><button id="installPwa" class="hide">Install app</button></div><p id="archiveStatus" aria-live="polite" class="muted"></p></section><section class="panel"><h2>Import GPX or KML</h2><p>Import one or several track files. Route geometry is processed locally in your browser. New trails are saved in this browser's storage, not uploaded to a server.</p><label for="fileInput">Select individual GPX/KML files</label><input id="fileInput" type="file" accept=".gpx,.kml,.zip,application/zip" multiple><div class="filters" style="margin-top:12px"><div><label>State / region for new trails</label><input id="importState" placeholder="e.g. Telangana"></div><div><label>Best months (optional)</label><input id="importMonths" placeholder="e.g. Nov-Feb"></div></div><div class="actions"><button class="primary" id="importBtn">Import selected files</button><button id="backupBtn">Backup my added trails (JSON)</button><button id="restoreBtn">Restore trail backup</button><input id="restoreInput" type="file" accept=".json" class="hide"></div><p id="status" aria-live="polite"></p><div class="notice">Browser storage can be cleared by Android or Chrome. Export a backup regularly. Large GPX files may exceed available storage; imports are checked and reported individually. GPX/KML pairs representing the same route are flagged as potential duplicates, not automatically merged.</div></section><section class="panel"><h2>My imported trails</h2><div id="customList"></div></section></div>
 <div id="analytics" class="hide"><section class="panel"><h2>Analytics dashboard</h2><div class="stats" id="analyticsStats"></div><p class="muted">GPS distances are track-point sums, not verified drivable road distances. Published riding days are displayed separately.</p></section><section class="panel"><h2>State / region comparison</h2><div class="scroll"><table><thead><tr><th>Region</th><th>Trails</th><th>GPS km</th><th>Published duration</th><th>Best months</th></tr></thead><tbody id="stateTable"></tbody></table></div></section><section class="panel"><h2>Longest trails</h2><div id="bars"></div></section><section class="panel"><h2>Month coverage</h2><div id="monthTable" class="scroll"></div><p class="muted">Only trails with explicitly available month metadata are counted.</p></section></div>
@@ -48,7 +48,7 @@
  </div>
  <p id="baseStatus" class="muted" aria-live="polite"></p>
 </div>
-<div class="actions"><button id="openBudget" class="primary">Plan by distance (km) →</button></div><details id="routingSettings" style="margin-top:12px"><summary style="cursor:pointer">Routing settings</summary><label for="orsWorker" style="margin-top:10px">ORS Worker URL</label><input id="orsWorker" type="url" placeholder="https://your-worker.workers.dev"><label for="rideHours" style="margin-top:10px">Road riding hours per day (estimate)</label><input id="rideHours" type="number" min="1" max="16" step=".5" value="6"><p class="muted" style="font-size:12px">The base and Worker URL stay in this browser. Coordinates are sent to your Worker and ORS only when routing.</p></details><div class="actions"><button class="primary" id="autoRouteBtn">Analyze all trails</button><button id="analyzeWithConnections">Analyze + connect trails</button><button id="stopBatch" disabled>Pause</button><button id="recoverRoutes">Recover missing routes</button><button id="refreshBatch">Refresh routes</button></div><progress id="batchProgress" value="0" max="1" style="width:100%;margin-top:12px;accent-color:#176448"></progress><p id="routingStatus" class="muted" aria-live="polite"></p><div class="stats" id="batchStats"></div><p class="notice" style="font-size:13px">ORS uses driving-car road routing, not motorcycle-specific routing. GPS trail length and reverse/retrace access are not independently verified. Separated GPX segments are connected by road in file order unless you explicitly recover an inferred section order. Review all gaps and access estimates.</p></section><section class="panel" id="batchTable"><h2>Round-trip recommendations</h2><div class="filters"><div><label>Travel month</label><select id="batchMonth"><option value="">Any month</option></select></div><div><label>Rank by</label><select id="batchSort"><option value="distance">Shortest round trip</option><option value="days">Estimated minimum days</option><option value="trail">Shortest trail</option><option value="name">Region / name</option></select></div><div><label>Search</label><input id="batchSearch" placeholder="State or trail"></div><div><label>Show</label><select id="batchFilter"><option value="">All trails</option><option value="complete">Fully calculated</option><option value="review">Needs review / incomplete</option></select></div></div><div class="actions"><button id="batchCsv">Export analysis CSV</button><button id="batchView">Table view</button></div><div id="planResults" style="margin-top:12px"></div><details style="margin-top:14px"><summary>How journeys are compared</summary><p>A: H → S → F → H. B: H → F → S → H. C: H → S → F → S → H. D: H → F → S → F → H.</p><p>All four include directional road legs and recorded trail distance. C/D ride the trail twice. Any segment-gap road connectors are included in the appropriate direction. A missing leg never counts as zero. Estimated days = published trail days × passes plus ORS road hours ÷ your road riding hours/day (rounded up). No publisher duration means total days unknown. Ties within 0.1 km are highlighted together.</p></details></section></div>
+<div class="actions"><button id="openBudget" class="primary">Plan by distance (km) →</button></div><details id="routingSettings" style="margin-top:12px"><summary style="cursor:pointer">Routing settings</summary><label for="orsWorker" style="margin-top:10px">ORS Worker URL</label><input id="orsWorker" type="url" placeholder="https://your-worker.workers.dev"><label for="rideHours" style="margin-top:10px">Road riding hours per day (estimate)</label><input id="rideHours" type="number" min="1" max="16" step=".5" value="6"><p class="muted" style="font-size:12px">The base and Worker URL stay in this browser. Coordinates are sent to your Worker and ORS only when routing.</p></details><div class="actions"><button class="primary" id="autoRouteBtn">Analyze all trails</button><button id="analyzeWithConnections">Analyze + connect trails</button><button id="stopBatch" disabled>Pause</button><button id="recoverRoutes">Recover missing routes</button><button id="refreshBatch">Refresh routes</button></div><progress id="batchProgress" value="0" max="1" style="width:100%;margin-top:12px;accent-color:#176448"></progress><p id="routingStatus" class="muted" aria-live="polite"></p><div class="stats" id="batchStats"></div><p class="notice" style="font-size:13px">Analysis saves maps and directions with each road. Pause keeps completed work. ORS uses driving-car road routing, not motorcycle-specific routing. GPS trail length and reverse/retrace access are not independently verified. Separated GPX segments are connected by road in file order unless you explicitly recover an inferred section order. Review all gaps and access estimates.</p></section><section class="panel" id="batchTable"><h2>Round-trip recommendations</h2><div class="filters"><div><label>Travel month</label><select id="batchMonth"><option value="">Any month</option></select></div><div><label>Rank by</label><select id="batchSort"><option value="distance">Shortest round trip</option><option value="days">Estimated minimum days</option><option value="trail">Shortest trail</option><option value="name">Region / name</option></select></div><div><label>Search</label><input id="batchSearch" placeholder="State or trail"></div><div><label>Show</label><select id="batchFilter"><option value="">All trails</option><option value="complete">Fully calculated</option><option value="review">Needs review / incomplete</option></select></div></div><div class="actions"><button id="batchCsv">Export analysis CSV</button><button id="batchView">Table view</button></div><div id="planResults" style="margin-top:12px"></div><details style="margin-top:14px"><summary>How journeys are compared</summary><p>A: H → S → F → H. B: H → F → S → H. C: H → S → F → S → H. D: H → F → S → F → H.</p><p>All four include directional road legs and recorded trail distance. C/D ride the trail twice. Any segment-gap road connectors are included in the appropriate direction. A missing leg never counts as zero. Estimated days = published trail days × passes plus ORS road hours ÷ your road riding hours/day (rounded up). No publisher duration means total days unknown. Ties within 0.1 km are highlighted together.</p></details></section></div>
 <div id="budget" class="hide"><section class="panel"><h2>Distance budget · home to home</h2><div class="trip-top"><p id="budgetBase" class="muted">Choose your base location</p><button id="budgetEditBase">Change base</button></div><label for="budgetKm">Maximum total round-trip kilometres</label><div class="budget-input"><button id="budgetMinus" type="button" aria-label="Decrease by 10 kilometres">−10</button><input id="budgetKm" type="number" min="10" max="50000" step="10" value="500" inputmode="numeric" aria-describedby="budgetLimitHelp"><button id="budgetPlus" type="button" aria-label="Increase by 10 kilometres">+10</button></div><p id="budgetLimitHelp" class="muted">Includes travel from home, recorded trails and the return home. No estimate over the selected maximum is shown.</p><div class="filters"><div><label for="budgetMonth">Travel month</label><select id="budgetMonth"><option value="">Any month</option></select></div><div style="display:flex;align-items:center;gap:8px"><input id="budgetPartial" type="checkbox" checked style="width:auto;flex-shrink:0"><label for="budgetPartial" style="margin:0">Include partial GPX sections</label></div></div><div class="actions"><button class="primary" id="budgetFind">Find trips</button><button id="budgetMore" disabled>Search next batch</button><button id="budgetPause" disabled>Pause</button></div><p id="budgetStatus" class="muted" aria-live="polite">The first search indexes the GPX library once. Changing the budget recalculates locally without ORS calls. Check new roads automatically saves turn-by-turn directions for matching trips and discovers additional options (up to 32 total requests per batch).</p><div class="stats" id="budgetStats"></div></section><section class="panel"><h2>Trips within your distance budget</h2><div class="filters"><div><label for="budgetKind">Trip type</label><select id="budgetKind"><option value="">All options</option><option value="full">Full trails</option><option value="partial">Partial trails</option><option value="combined">Checked connected trips</option></select></div><div><label for="budgetSort">Rank by</label><select id="budgetSort"><option value="coverage">Most recorded trail coverage</option><option value="closest">Closest to budget</option><option value="shortest">Shortest total (km)</option><option value="road-hours">Fewest road hours</option></select></div></div><div class="actions"><button id="budgetCsv">Export matching trips CSV</button></div><p id="budgetCount" class="muted" aria-live="polite"></p><div id="budgetResults"></div><button id="budgetShowMore" class="hide">Show more options</button><p class="notice" style="font-size:13px">Only ORS-backed road distances and recorded GPX lengths enter results. The saved GPS index is reused across budgets and bases. Partial access points use a bounded search, not an exhaustive optimum. Road results are reused for the same directional coordinate pairs until their cache expires. Full GPS-assisted routes are explicitly labeled; checked connected trips from the current connection-analysis session appear when available. Estimated partial days use road riding hours/day and the extra-trail riding pace from Connect trails (150 km/day by default). Current motorcycle access, reverse direction and permits remain unverified. Downloaded partial GPX files contain the selected trail section, not the ORS roads.</p></section></div>
 <div id="connect" class="hide"><section class="panel"><h2>Link trails into a journey</h2><p>Replace part of the ordinary road transfer with another recorded trail. Search outbound, return and internal gaps across your entire library, including partial sections.</p><div class="filters"><div><label for="connMonth">Travel month</label><select id="connMonth"><option value="">Any month</option></select></div><div><label for="connExtra">Maximum extra total km vs solo trip</label><input type="number" id="connExtra" value="200" min="0" max="5000"></div><div><label for="connMin">Minimum additional GPX section (km)</label><input type="number" id="connMin" value="25" min="5" max="1000"></div><div><label for="connDaily">Extra trail riding km/day (estimate)</label><input type="number" id="connDaily" value="150" min="20" max="600"></div><div><label for="connCount">Candidates to check per batch</label><select id="connCount"><option value="12">12 (up to 24 new road calls)</option><option value="24" selected>24 (up to 48 new road calls)</option><option value="48">48 (up to 96 new road calls)</option><option value="96">96 (up to 192 new road calls)</option><option value="240">Up to 240 (entire 24-trail shortlist)</option></select></div></div><div class="actions"><button class="primary" id="connAnalyze">Find &amp; verify connections</button><button id="connMore">Verify next batch</button><button id="connStop" disabled>Pause</button><button id="connCsv">Export CSV</button></div><p id="connStatus" aria-live="polite" class="muted">Analyze all solo round trips first. The first search indexes your private GPX files on this device.</p><div class="stats" id="connStats"></div><div class="notice">Sampled GPX geometry proposes secondary sections; candidate search is bounded, not guaranteed globally optimal. Only ORS-calculated entry/exit road connections count toward a verified recommendation. Unchecked candidates are excluded. Reverse access, segment sequence and legal trail conditions still need verification. A recorded GPX may itself be tarmac; transfer kilometres are not an off-road measurement.</div></section><section class="panel"><h2>Best connected journeys</h2><label for="connSort">Rank results by</label><select id="connSort"><option value="coverage">Most transfer km replaced</option><option value="total">Shortest combined trip</option><option value="detour">Least extra total distance</option><option value="days">Estimated trip days</option></select><p class="muted">Compare transfer kilometres replaced, total distance and estimated days, subject to your detour limit. Up to two distinct secondary trails can fill different transfer legs of one primary journey.</p><div id="connResults"></div></section></div>
 <div id="export" class="hide"><section class="panel"><h2>Backup and move your library</h2><p>Keep the original full ZIP plus a private backup of your saved base, cached ORS road connections and personal trails, including hiking tracks, parking pins and visits. Do not share the backup: it contains your location and GPS data.</p><div class="actions"><button class="primary" id="backupAll">Backup setup &amp; routes</button><button id="restoreAll">Restore setup &amp; routes</button><input id="restoreAllFile" type="file" accept=".json,application/json" class="hide"><button id="catalogCsv">Catalog CSV</button><button id="catalogJson">Catalog JSON</button></div><p id="exportStatus" aria-live="polite" class="muted"></p><p class="notice">Hosting serves only the app code. GPS files are imported privately from your ZIP and are not published. Clear browser data only after backing up. Use Chrome's Install app / Add to home screen menu; the library and cached road results work offline after the app has loaded successfully. New ORS routes require internet.</p></section></div>
@@ -134,29 +134,73 @@ function resetView(){if(running)return;batchErrors.clear();saveSettings();render
 ['home','homeCoords','orsWorker','rideHours'].forEach(id=>$(id).addEventListener('change',resetView));['homeCoords','orsWorker'].forEach(id=>$(id).addEventListener('input',()=>{if(!running){batchErrors.clear();renderPlanner()}}));['batchMonth','batchSort','batchFilter','batchSearch'].forEach(id=>$(id).addEventListener(id==='batchSearch'?'input':'change',renderPlanner));
 $('gpsBase').onclick=()=>{if(!navigator.geolocation){$('routingStatus').textContent='Location not supported. Enter coordinates manually.';return}$('routingStatus').textContent='Requesting your location…';navigator.geolocation.getCurrentPosition(pos=>{if(running)return;$('homeCoords').value=pos.coords.latitude.toFixed(6)+', '+pos.coords.longitude.toFixed(6);if(!$('home').value.trim())$('home').value='Current location';resetView()},e=>{$('routingStatus').textContent='Location unavailable. Enter coordinates manually. '+e.message},{enableHighAccuracy:false,timeout:15000,maximumAge:60000})};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function requestLeg(c,a,b){
- const found=readLeg(c,a,b);if(found)return found;
- // Keep summary requests and a selected road-detail run serial, sharing the same rate limit.
- if(typeof roadDetailRun!=='undefined'&&roadDetailRun?.done)await roadDetailRun.done;
- // <= ~35 requests/minute on a single browser; shared Worker limits may still apply.
- await sleep(Math.max(0,1750-(Date.now()-lastRequest)));if(paused)throw Object.assign(Error('Paused'),{stop:true});lastRequest=Date.now();
- const controller=new AbortController();batchController=controller;const timer=setTimeout(()=>controller.abort(),30000);
- try{
-  let res;try{res=await fetch(c.worker+'/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from:a,to:b}),signal:controller.signal})}catch(e){throw Object.assign(Error(paused?'Paused':'Worker connection failed or timed out. Check connection and resume.'),{stop:true})}
-  const x=await res.json().catch(()=>({}));if(!res.ok){const msg=x.error||'HTTP '+res.status;throw Object.assign(Error(msg),{stop:[401,403,410,429,503].includes(res.status)||/rate.limit|secret|origin not allowed|\((401|403|410)\)/i.test(msg)})}
-  if(!validLeg(x))throw Error('Invalid ORS response: road distance or duration missing');
-  routeCache[routeKey(c,a,b)]={...x,cached_at:Date.now()};writeCache();return x;
- }finally{clearTimeout(timer);batchController=null}
+// The shared detail loader handles throttling, pause, validation and IndexedDB.
+function routingJob(force=false,limit=Infinity){
+ return {batch:true,force,limit,requests:0,freshSummary:true,seen:new Set(),errors:new Map(),sessionOnly:false}
+}
+async function requestLeg(c,a,b,job){
+ if(paused)throw Object.assign(Error('Paused'),{stop:true});
+ if(samePoint(a,b))return readLeg(c,a,b);
+ const k=routeKey(c,a,b);
+ if(job.seen.has(k))return readLeg(c,a,b);
+ if(job.errors.has(k))throw job.errors.get(k);
+ if(roadDetailRun?.done)await roadDetailRun.done;
+ let d;
+ try{d=await roadFetch({worker:c.worker,a,b},job)}
+ catch(e){job.errors.set(k,e);throw e}
+ if(!d.persisted)job.sessionOnly=true;
+ // Keep large shapes and instructions out of localStorage.
+ const summary={distance_km:d.distance_km,duration_min:d.duration_min,source:'OpenRouteService driving-car',cached_at:d.cached_at};
+ routeCache[k]=summary;writeCache();job.seen.add(k);batchErrors.delete(k);
+ return summary
+}
+function jobSummary(job){
+ return ' '+job.seen.size+' roads with directions · '+job.requests+' new requests.'+(job.sessionOnly?' Browser storage is full or unavailable. Some directions may be lost.':'')
+}
+function planRoads(c,savedOnly=false){
+ const pairs=new Map();
+ for(const x of all()){
+  let p;try{p=makePlan(c,x)}catch(_){continue}
+  for(const [a,b] of p.pairs){
+   if(samePoint(a,b))continue;
+   const cached=readLeg(c,a,b);
+   if(cached||!savedOnly)pairs.set(routeKey(c,a,b),{a,b,label:x.name||x.state});
+   if(!cached){
+    const v=getAccess(c,x,a,b);
+    if(v&&v.kind!=='gps-junction'&&!samePoint(v.route_from,v.route_to)){
+     pairs.set(routeKey(c,v.route_from,v.route_to),{a:v.route_from,b:v.route_to,label:x.name||x.state,access:true});
+    }
+   }
+  }
+ }
+ return pairs
 }
 function lock(on){running=on;['home','homeCoords','orsWorker','rideHours','gpsBase','refreshBatch','autoRouteBtn','analyzeWithConnections','recoverRoutes'].forEach(id=>$(id).disabled=on);$('stopBatch').disabled=!on;$('autoRouteBtn').textContent=on?'Analyzing…':'Analyze all trails';if(typeof renderBasePicker==='function')renderBasePicker()}
 async function runBatch(refresh=false){
  if(running)return;if(!all().length){$('routingStatus').textContent='Import your private trail library first.';return}let c;try{c=config()}catch(e){$('routingSettings').open=!$('orsWorker').value;$('routingStatus').textContent=e.message;return}
- saveSettings();paused=false;batchErrors.clear();let pairs=new Map();
- for(const x of all()){try{for(const [a,b] of makePlan(c,x).pairs)pairs.set(routeKey(c,a,b),{a,b,label:x.name||x.state})}catch(_){}}
- if(refresh){if(!confirm('Refresh saved road distances for this base? This uses ORS requests.'))return;for(const [k,{a,b}] of pairs){delete routeCache[k];delete routeCache[JSON.stringify([c.worker+'/',a.map(n=>+n.toFixed(5)),b.map(n=>+n.toFixed(5))])]}for(const x of all()){try{for(const [a,b] of makePlan(c,x).pairs)delete accessEstimates[accessId(c,x,a,b)]}catch(_){}}saveRecovery();writeCache()}
+ if(refresh&&!confirm('Refresh distances, road maps and turn-by-turn directions for this base? This uses ORS requests. Completed roads are replaced as each result arrives.'))return;
+ saveSettings();paused=false;batchErrors.clear();
+ const pairs=planRoads(c),job=routingJob(refresh);
  lock(true);let processed=0,failed=0,message='';
- try{for(const [k,{a,b,label}] of pairs){if(paused){message='Paused. Successful legs saved.';break}if(!readLeg(c,a,b)){ $('routingStatus').textContent='Routing '+(processed+1)+' / '+pairs.size+' · '+label;try{await requestLeg(c,a,b)}catch(e){if(paused){message='Paused. Successful legs saved.';break}batchErrors.set(k,e.message);failed++;if(e.stop){message='Stopped: '+e.message+' — successful legs saved. Resume later.';break}}}processed++;if(processed%4===0||processed===pairs.size)renderPlanner()}if(!message)message=failed?'Completed with '+failed+' failed road connections. Re-run to retry.':'Batch complete. All available routes recalculated or reused.'}
- finally{lock(false);connectionRun=null;renderPlanner();$('routingStatus').textContent=message||'Stopped. Resume to continue.'}
+ try{
+  for(const [k,{a,b,label}] of pairs){
+   if(paused)break;
+   $('routingStatus').textContent='Checking roads and directions '+(processed+1)+' / '+pairs.size+' · '+label;
+   try{await requestLeg(c,a,b,job)}
+   catch(e){
+    if(paused)break;
+    batchErrors.set(k,e.message);failed++;
+    if(e.stop){message='Stopped: '+e.message+' · saved roads kept.';break}
+   }
+   processed++;if(processed%4===0){renderPlanner();await sleep(0)}
+   $('batchProgress').max=Math.max(1,pairs.size);$('batchProgress').value=processed;
+  }
+  if(!message)message=paused?'Paused. Run analysis again to continue.':failed?'Completed with '+failed+' failed road connections. Re-run to retry.':'Roads and directions ready.';
+ }finally{
+  lock(false);connectionRun=null;renderPlanner();
+  $('routingStatus').textContent=(message||'Stopped.')+jobSummary(job);
+ }
+ return !paused&&!message.startsWith('Stopped')
 }
 $('autoRouteBtn').onclick=()=>runBatch(false);$('refreshBatch').onclick=()=>runBatch(true);$('stopBatch').onclick=()=>{paused=true;batchController?.abort();$('routingStatus').textContent='Pausing…'};
 $('batchView').onclick=()=>{tableView=!tableView;$('batchView').textContent=tableView?'Card view':'Table view';renderPlanner()};
@@ -376,7 +420,7 @@ async function runConnections(rebuild=false){
  if(running||connectionBusy)return;let c;try{c=config()}catch(e){cstatus(e.message+' · Open Round trips to configure.');return}
  if(!all().length){cstatus('Import your full trail library first.');return}
  if(!allResults(c).some(x=>x.chosen)){cstatus('Analyze all trails in Round trips first to obtain baseline road distances.');return}
- saveSettings();connectionBusy=true;paused=false;lock(true);CIDS.forEach(id=>$(id).disabled=true);$('connStop').disabled=false;let msg='';const opts=connOptions();
+ saveSettings();connectionBusy=true;paused=false;lock(true);CIDS.forEach(id=>$(id).disabled=true);$('connStop').disabled=false;let msg='';const opts=connOptions(),job=routingJob();
  try{
   const key=connectionKey(c);if(rebuild||!connectionRun||connectionRun.key!==key){const index=await getConnectionIndex();if(paused)throw Error('Paused');cstatus('Matching alternate trails and partial segments…');await sleep(0);connectionRun={key,search:buildCandidates(c,index,opts),failed:new Set()}}
   const search=connectionRun.search;let unchecked=search.ordered.filter(q=>!connectionValue(c,q)&&!connectionRun.failed.has(q));if(!unchecked.length&&connectionRun.failed.size){connectionRun.failed.clear();unchecked=search.ordered.filter(q=>!connectionValue(c,q))}const count=Math.min(opts.count,unchecked.length);let done=0,failed=0;
@@ -384,13 +428,32 @@ async function runConnections(rebuild=false){
   for(const q of unchecked.slice(0,count)){
    if(paused){msg='Paused. Verified road legs are cached.';break}
    cstatus('Checking '+(done+1)+' / '+count+' · '+(search.records.get(q.primary)?.name||q.primary));
-   try{await requestLeg(c,q.a,q.entry);await requestLeg(c,q.exit,q.b)}catch(e){failed++;if(e.stop){msg='Stopped: '+e.message+' · completed road legs are cached.';break}connectionRun.failed.add(q)}
+   try{await requestLeg(c,q.a,q.entry,job);await requestLeg(c,q.exit,q.b,job)}catch(e){failed++;if(e.stop){msg='Stopped: '+e.message+' · completed road legs are cached.';break}connectionRun.failed.add(q)}
    done++;if(done%2===0)renderConnections();
   }
-  if(!msg)msg=count?'Checked '+done+' shortlisted connections; '+failed+' failed. Tap Verify next batch for remaining candidates.':'All current shortlisted candidates already have cached road distances.';
- }catch(e){msg=e.message}finally{connectionBusy=false;lock(false);CIDS.forEach(id=>$(id).disabled=false);$('connStop').disabled=true;cstatus(msg||'Finished');renderConnections()}
+  // Old connection runs can already have summaries for both transfer legs.
+  // Backfill the actual displayed combinations, including their baseline roads.
+  if(!msg&&!paused){
+   const {results}=evaluateConnections(c,search,$('connSort').value);
+   for(const result of results){
+    const p=makePlan(c,search.records.get(result.primary));
+    for(const trip of [result,...result.alternatives]){
+     for(const j of roadIndices(p,trip.pattern)){
+      const q=trip.qs.find(q=>q.j===j);
+      const legs=q?[[q.a,q.entry],[q.exit,q.b]]:[p.pairs[j]];
+      for(const [a,b] of legs){
+       if(paused)throw Error('Paused.');
+       cstatus('Checking directions for connected trips · '+job.seen.size+' roads ready');
+       try{await requestLeg(c,a,b,job)}catch(e){if(e.stop)throw e;failed++}
+      }
+     }
+    }
+   }
+   msg='Checked '+done+' new connections. '+failed+' checks failed.'+(unchecked.length>count?' Verify next batch for remaining candidates.':'');
+  }
+ }catch(e){msg=e.message}finally{connectionBusy=false;lock(false);CIDS.forEach(id=>$(id).disabled=false);$('connStop').disabled=true;cstatus((paused?'Paused.':msg||'Finished')+jobSummary(job));renderConnections()}
 }
-$('analyzeWithConnections').onclick=async()=>{if(running||connectionBusy)return;await runBatch(false);if(paused||$('routingStatus').textContent.startsWith('Stopped')||!all().length)return;nav('connect');await runConnections(true)};$('connAnalyze').onclick=()=>runConnections(true);$('connMore').onclick=()=>runConnections(false);$('connSort').addEventListener('change',renderConnections);$('connStop').onclick=()=>{paused=true;batchController?.abort();cstatus('Pausing…')};
+$('analyzeWithConnections').onclick=async()=>{if(running||connectionBusy)return;if(!(await runBatch(false)))return;nav('connect');await runConnections(true)};$('connAnalyze').onclick=()=>runConnections(true);$('connMore').onclick=()=>runConnections(false);$('connSort').addEventListener('change',renderConnections);$('connStop').onclick=()=>{paused=true;batchController?.abort();cstatus('Pausing…')};
 months.forEach((m,i)=>$('connMonth').add(new Option(m,String(i+1))));
 ['connMonth','connExtra','connMin','connDaily'].forEach(id=>$(id).addEventListener('change',()=>{connectionRun=null;$('connStats').innerHTML='';renderConnections()}));
 $('connCsv').onclick=()=>{try{const c=config();if(!connectionRun||connectionRun.key!==connectionKey(c))throw Error('Run connection analysis first');const {results}=evaluateConnections(c,connectionRun.search,$('connSort').value),rows=[['Primary','Pattern','Solo km','Combined km','Added total km','Added trail km','Transfer km reduced','Est min days','Est max days','Secondary trail','Leg','Section','From index','To index','Direct road km','Connector km','Section km','Transfer from lat','Transfer from lon','Entry lat','Entry lon','Exit lat','Exit lon','Transfer to lat','Transfer to lon']];for(const r of results)for(const q of r.qs)rows.push([r.primary,r.pattern,r.baseline.toFixed(1),r.total.toFixed(1),r.delta.toFixed(1),r.trail.toFixed(1),r.saved.toFixed(1),r.days?.[0]??'',r.days?.[1]??'',q.secondary,legName(q.j),q.section+1,q.start,q.end,q.road.distance_km.toFixed(1),q.connectorKm.toFixed(1),q.trailKm.toFixed(1),q.a[1],q.a[0],q.entry[1],q.entry[0],q.exit[1],q.exit[0],q.b[1],q.b[0]]);const quote=x=>'"'+String(x??'').replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"';download(new Blob([rows.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'Trail_Atlas_Connected_Trips.csv')}catch(e){cstatus(e.message)}};
@@ -477,10 +540,10 @@ async function findAccess(c,x,sections,a,b,budget,failed){
  const ordered=[];for(const pick of [choices.find(v=>v.p.km&&!v.q.km),choices.find(v=>!v.p.km&&v.q.km),choices.find(v=>v.p.km&&v.q.km),...choices])if(pick&&!ordered.includes(pick))ordered.push(pick);
  let checked=0;
  for(const {p,q,km} of ordered){
-  if(paused||checked>=8||budget.left<=0)break;
+  if(paused||checked>=8||budget.requests>=budget.limit)break;
   const key=routeKey(c,p.p,q.p);if(failed.has(key))continue;
-  const cached=readLeg(c,p.p,q.p);if(!cached){budget.left--;checked++}
-  try{const road=cached||await requestLeg(c,p.p,q.p);const value={distance_km:road.distance_km,duration_min:road.duration_min,access_km:km,route_from:p.p,route_to:q.p,cached_at:Date.now()};accessEstimates[accessId(c,x,a,b)]=value;saveRecovery();return value}
+  if(!readLeg(c,p.p,q.p))checked++
+  try{const road=await requestLeg(c,p.p,q.p,budget);const value={distance_km:road.distance_km,duration_min:road.duration_min,access_km:km,route_from:p.p,route_to:q.p,cached_at:Date.now()};accessEstimates[accessId(c,x,a,b)]=value;saveRecovery();return value}
   catch(e){if(e.stop)throw e;failed.add(key);if(!noRoad(e))continue}
  }
  return null
@@ -488,32 +551,40 @@ async function findAccess(c,x,sections,a,b,budget,failed){
 async function recoverRoutes(){
  if(running||archiveBusy)return;let c;try{c=config()}catch(e){$('routingStatus').textContent=e.message;return}
  const unresolved=allResults(c).filter(r=>!r.complete);
- if(!unresolved.length){$('routingStatus').textContent='No missing road connections to recover.';return}
- if(!confirm('Try exact shared-endpoint sequence repair, shared GPS junctions and nearby recorded trail access points for '+unresolved.length+' incomplete trail(s)? Original GPX files are untouched. Estimates requiring extra trail riding stay separate from exact road routes. Up to 40 new ORS requests per run.'))return;
- saveSettings();paused=false;lock(true);const budget={left:40},failed=new Set();let repaired=0,added=0,exact=0,gps=0,notice='';
+ if(!all().length){$('routingStatus').textContent='Import your private trail library first.';return}
+ if(!confirm('Fill in missing directions and recover roads for '+unresolved.length+' incomplete trail(s)? Up to 40 new ORS requests. Original GPS files are unchanged. Access estimates remain separate.'))return;
+ saveSettings();paused=false;lock(true);const budget=routingJob(false,40),failed=new Set();let repaired=0,added=0,exact=0,gps=0,notice='';
  try{
+  // A complete set of distances can still be missing every turn instruction.
+  for(const [k,{a,b,label}] of planRoads(c,true)){
+   if(paused||budget.requests>=budget.limit)break;
+   if(failed.has(k)||budget.seen.has(k))continue;
+   $('routingStatus').textContent='Recovering directions · '+label+' · '+(budget.limit-budget.requests)+' requests remaining';
+   try{await requestLeg(c,a,b,budget)}catch(e){if(e.stop)throw e;failed.add(k);batchErrors.set(k,e.message)}
+  }
   for(const r of unresolved){
-   if(paused||budget.left<=0)break;const x=r.x;
+   if(paused||budget.requests>=budget.limit)break;const x=r.x;
    $('routingStatus').textContent='Inspecting recorded sections · '+(x.name||x.state);
    let sections;try{const {text,ext}=await rawConnectedTrack(x);sections=coordsFromTrack(text,ext)}catch(e){continue}
    if(!currentRepair(x)){const proposed=inferOrder(x,sections);if(proposed){repairs[idOf(x)]=proposed;saveRecovery();repaired++;connectionRun=null}}
    const p=makePlan(c,x);
    for(const [j,[a,b]] of p.pairs.entries()){
-    if(paused||budget.left<=0)break;
+    if(paused||budget.requests>=budget.limit)break;
     if(readLeg(c,a,b))continue;
     if(j>=4){const old=getAccess(c,x,a,b);if(old?.kind==='gps-junction')continue;const bridge=findGpsBridge(sections,a,b);if(bridge){storeGpsBridge(c,x,a,b,bridge);batchErrors.delete(routeKey(c,a,b));batchErrors.delete(routeKey(c,b,a));gps++;continue}}
     const k=routeKey(c,a,b);
-    $('routingStatus').textContent='Recovering '+(x.name||x.state)+' · '+budget.left+' requests remaining';
-    try{budget.left--;await requestLeg(c,a,b);batchErrors.delete(k);exact++;continue}
+    $('routingStatus').textContent='Recovering '+(x.name||x.state)+' · '+(budget.limit-budget.requests)+' requests remaining';
+    try{await requestLeg(c,a,b,budget);batchErrors.delete(k);exact++;continue}
     catch(e){if(e.stop)throw e;batchErrors.set(k,e.message);failed.add(k);if(!noRoad(e))continue}
     if(getAccess(c,x,a,b))continue;
     if(await findAccess(c,x,sections,a,b,budget,failed))added++;
    }
    renderPlanner();
   }
-  notice=(paused?'Paused. ':budget.left<=0?'Recovery request limit reached. ':'Recovery finished. ')+repaired+' inferred section order(s), '+exact+' exact road leg(s), '+added+' conditional access estimate(s), '+gps+' exact recorded GPS junction(s). Expand affected trail cards to review.';
- }catch(e){notice='Recovery stopped: '+e.message+'. Successful road legs and access estimates saved.'}
- finally{lock(false);connectionRun=null;renderPlanner();$('routingStatus').textContent=notice||'Recovery stopped.'}
+  notice=paused?'Paused. ':budget.requests>=budget.limit?'40-request limit reached. Run recovery again to continue. ':'Recovery finished. ';
+  if(unresolved.length)notice+=repaired+' inferred section order(s), '+exact+' exact road leg(s), '+added+' conditional access estimate(s), '+gps+' exact recorded GPS junction(s). Expand affected trail cards to review.';
+ }catch(e){notice=paused?'Paused. Saved directions kept.':'Recovery stopped: '+e.message+'. Saved directions kept.'}
+ finally{lock(false);connectionRun=null;renderPlanner();$('routingStatus').textContent=(notice||'Recovery stopped.')+jobSummary(budget)+(failed.size?' '+failed.size+' unresolved checks.':'')}
 }
 $('recoverRoutes').onclick=recoverRoutes;
 $('planResults').addEventListener('click',event=>{
@@ -584,7 +655,7 @@ async function exportGapConnector(id,j){
  }catch(e){alert(e.message)}
 }
 
-render();nav('planner');initializePrivateLibrary();</script><script src="distance-planner.js?v=14"></script><script src="base-picker.js?v=14"></script><script src="road-details.js?v=14"></script><script src="route-preview.js?v=14"></script><script src="hikes-data.js?v=14"></script><script src="hikes.js?v=14"></script></body></html>
+render();nav('planner');initializePrivateLibrary();</script><script src="distance-planner.js?v=15"></script><script src="base-picker.js?v=15"></script><script src="road-details.js?v=15"></script><script src="route-preview.js?v=15"></script><script src="hikes-data.js?v=15"></script><script src="hikes.js?v=15"></script></body></html>
 
 
 
