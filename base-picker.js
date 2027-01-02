@@ -36,10 +36,10 @@ function renderBasePicker(){
 }
 function baseOpenPicker(returnTab=''){
  baseReturnTab=returnTab||'';
- if(returnTab==='budget')nav('planner');
+ if(['budget','hikes'].includes(returnTab))nav('planner');
  $('baseOptions').classList.remove('hide');$('baseToggle').textContent='Close picker';
  renderBasePicker();
- if(returnTab==='budget')$('basePicker').scrollIntoView({block:'start',behavior:'smooth'});
+ if(['budget','hikes'].includes(returnTab))$('basePicker').scrollIntoView({block:'start',behavior:'smooth'});
 }
 function baseClosePicker(){
  $('baseOptions').classList.add('hide');$('baseToggle').textContent='Change base';
@@ -56,7 +56,7 @@ function applyBase(base,save=true){
  baseStatus(saved?'Selected '+b.label+'.':'Selected '+b.label+'; browser could not save this base.');
  baseClosePicker();
  const next=baseReturnTab;baseReturnTab='';
- if(next==='budget'){nav('budget');window.scrollTo(0,0)}else $('basePicker').scrollIntoView({block:'start',behavior:'smooth'});
+ if(['budget','hikes'].includes(next)){nav(next);window.scrollTo(0,0)}else $('basePicker').scrollIntoView({block:'start',behavior:'smooth'});
  return true
 }
 async function baseSearch(){

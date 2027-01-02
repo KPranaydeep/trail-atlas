@@ -1,9 +1,9 @@
 // Versioned shell URLs avoid mixed old/new scripts in an already installed PWA.
 // This cache contains only public app files, never GPS, routing data or API responses.
-const version='13',scope=self.registration.scope;
+const version='14',scope=self.registration.scope;
 const name='trail-atlas-shell-v'+version+':'+scope;
 const shell=new URL('index.html?v='+version,scope).href;
-const scripts=['distance-planner.js','base-picker.js','road-details.js','route-preview.js'].map(p=>p+'?v='+version);
+const scripts=['distance-planner.js','base-picker.js','road-details.js','route-preview.js','hikes-data.js','hikes.js','hikes.css'].map(p=>p+'?v='+version);
 const assets=[shell,...scripts.map(p=>new URL(p,scope).href),...['manifest.webmanifest','icon-192.png','icon-512.png'].map(p=>new URL(p,scope).href)];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(name);

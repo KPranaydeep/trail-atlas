@@ -20,3 +20,14 @@ Route preview regression test (synthetic GPX and simulated road legs): `node tes
 
 
 Road details tests: `node tests/road-details.test.cjs`, `node tests/worker-details.test.mjs` (simulated upstream). See `worker/README.md` for the Cloudflare upgrade.
+
+## Ride & hike (v14)
+
+Open [Hikes](https://kpranaydeep.github.io/trail-atlas/#hikes) without importing the motorcycle ZIP. Choose a base or use the public Hoodi Circle shortcut. The base is shared across planners. Set your existing HTTPS routing Worker in Round trips if needed. Check missing rides uses up to two directional requests per visible hike with a parking pin. The app reuses detailed ORS responses and displays their date. Road time uses the driving-car profile. Check two-wheeler restrictions separately.
+
+- Total time includes both road directions, the walking allowance and adjustable breaks or transfers. Missing roads and large endpoint offsets are unverified. A listed hike never establishes that it is open. Check permits, parking and return logistics first.
+- Public guides and seven Gaia GPS maps are linked from the catalogue. No third-party walking files are redistributed. Confirm any missing meeting points from a booking or local source, then save the road pin. A walk is never submitted as a motorcycle route.
+- Attach a permitted GPX or add a private hike (8 MB per file). After loading the app online, offline mode supports recorded tracks, GPS position when available, and previously saved road directions. Position updates stop on leaving Hikes or closing the map. The distance to a recorded point is approximate. This is not a trail safety or turn-by-turn walking service.
+- Backup includes private tracks, user pins and dated visits. Restore merges visits and preserves existing pins and tracks. As in the ride planner, full road geometry is device-local and may need reloading after moving. Public entries live in hikes-data.js. Access notes and time estimates require periodic review.
+
+Run the mobile/offline integration checks with Python Playwright and Chromium using `python tests/hikes.py`. Set CHROMIUM to the browser executable if needed. This uses a temporary local server and simulated roads and GPS.

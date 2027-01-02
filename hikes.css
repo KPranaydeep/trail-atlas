@@ -1,0 +1,29 @@
+#hikes {font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#hikes :is(button,select,input){max-width:100%;min-width:0}
+#hikes button {white-space:normal;min-height:40px}
+#hikes p {margin:7px 0}
+#hikes summary {cursor:pointer;color:#185b44;font-weight:650}
+#hikes .h-head {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+#hikes .h-head h2 {margin:0;font-size:22px;letter-spacing:-.5px}
+#hikes .h-base {padding:10px 12px;margin:12px 0;background:#edf5ee;border-radius:10px}
+#hikes .h-row {display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+#hikes .h-row label {flex:1 1 126px;min-width:0;margin:0}
+#hikes .h-row :is(input,select){display:block;margin-top:4px;font-size:15px;font-weight:450;padding:10px 8px}
+#hikes .h-row .h-search {flex:2 1 195px}
+#hikes .h-small {font-size:12px;color:#506758}
+#hikes .h-chip {font-size:11px;font-weight:700;color:#64511c;background:#faf0d6;border-radius:6px;padding:4px 8px}
+#hikes .h-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#hikes article {margin:0;min-width:0}
+#hikes article h3 {font-size:18px;letter-spacing:-.35px;margin:3px 0}
+#hikes .h-metrics {display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:10px 0;color:#15583e;font-size:15px;font-weight:650}
+#hikes .h-plan {padding:10px;background:#e9f5ec;border-radius:9px;margin:5px 0}
+#hikes .h-plan.over {background:#fff1da;color:#754910}
+#hikes .h-links {display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;font-weight:600}
+#hikes .h-fold {border-top:1px solid #dde7df;padding-top:10px;margin-top:10px}
+#hikes .h-fold[open]>summary {margin-bottom:10px}
+#hikes .h-track .route-road-panel {display:none}
+#hikes #hStatus:not(:empty){margin-top:10px;border-left:3px solid #277859;padding-left:10px}
+#hikes .h-heading {margin:12px 2px}
+#hikes .h-heading select {width:auto;font-size:13px;padding:8px}
+#hikes .h-gps {font-variant-numeric:tabular-nums}
+@media(max-width:760px){#hikes .h-results{grid-template-columns:1fr}#hikes .h-row .h-search{flex-basis:100%}#hikes .card{padding:13px}#hikes .h-row label{flex-basis:40%}}
